@@ -1,0 +1,19 @@
+{
+  "id": "arch",
+  "display_name": "Arch Linux",
+  "match_ids": ["arch", "endeavouros", "manjaro", "garuda", "cachyos", "artix"],
+  "package_manager": "pacman",
+  "init_system": "systemd",
+  "commands": {
+    "pkg_install": {"bin": "pacman", "args": ["-S", "--needed", "{{package}}"], "requires_root": true},
+    "pkg_remove": {"bin": "pacman", "args": ["-Rns", "{{package}}"], "requires_root": true},
+    "pkg_search": {"bin": "pacman", "args": ["-Ss", "{{package}}"], "requires_root": false},
+    "pkg_unused_list": {"bin": "pacman", "args": ["-Qdtq"], "requires_root": false},
+    "pkg_info": {"bin": "pacman", "args": ["-Qi", "{{package}}"], "requires_root": false},
+    "cache_clean": {"bin": "paccache", "args": ["-r"], "requires_root": true},
+    "service_status": {"bin": "systemctl", "args": ["status", "--no-pager", "{{service}}"], "requires_root": false},
+    "service_restart": {"bin": "systemctl", "args": ["restart", "{{service}}"], "requires_root": true}
+  },
+  "notes_en": "Optimized first-class Arch Linux adapter using pacman, systemd, and paccache. Avoid partial upgrades (-Sy without -u).",
+  "notes_fa": "آداپتور بهینه‌سازی‌شده Arch Linux با استفاده از pacman، systemd و paccache. از ارتقای ناقص (-Sy بدون -u) پرهیز کنید."
+}

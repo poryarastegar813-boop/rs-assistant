@@ -1,0 +1,12 @@
+{
+  "id": "generic",
+  "display_name": "Generic Linux",
+  "match_ids": ["linux"],
+  "package_manager": "unknown",
+  "init_system": "unknown",
+  "commands": {
+    "service_status": {"bin": "systemctl", "args": ["status", "--no-pager", "{{service}}"], "requires_root": false}
+  },
+  "notes_en": "Fallback read-only POSIX/Linux profile. Add a JSON file in ~/.config/rs/distros/ to support your distribution without modifying RS core.",
+  "notes_fa": "پروفایل پشتیبان POSIX/Linux. برای پشتیبانی از توزیع جدید بدون تغییر هسته RS، یک فایل JSON در ~/.config/rs/distros/ اضافه کنید."
+}

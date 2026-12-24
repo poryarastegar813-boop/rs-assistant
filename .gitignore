@@ -1,0 +1,13 @@
+# Build outputs & local state
+dist/
+*.db
+*.db-wal
+*.db-shm
+*.bak
+*.sock
+/rs
+/llama-server
+models/*.gguf
+__pycache__/
+*.pyc
+.DS_Store

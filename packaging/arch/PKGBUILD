@@ -1,0 +1,30 @@
+# Maintainer: RS Open-Source Team
+pkgname=rs-assistant
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Secure offline bilingual (FA/EN) local intelligent assistant for Linux"
+arch=('x86_64')
+url="https://github.com/rs-assistant/rs"
+license=('Apache-2.0')
+depends=('sqlite' 'glibc')
+optdepends=(
+  'networkmanager: Wi-Fi diagnostics via nmcli'
+  'pacman-contrib: safe cache cleaning via paccache'
+  'chromium: native chromeless app window mode for RS GUI'
+)
+makedepends=('go' 'gcc' 'cmake')
+source=()
+sha256sums=()
+
+build() {
+  cd "$srcdir/RS"
+  CGO_ENABLED=1 go build -trimpath -ldflags="-s -w" -o rs ./cmd/rs
+}
+
+package() {
+  cd "$srcdir/RS"
+  install -Dm755 rs "$pkgdir/usr/bin/rs"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 packaging/arch/rs-assistant.desktop "$pkgdir/usr/share/applications/rs-assistant.desktop"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=RS Assistant
+Name[fa]=دستیار هوشمند RS
+Comment=Offline bilingual intelligent Linux assistant
+Comment[fa]=دستیار هوشمند محلی و آفلاین لینوکس
+Exec=rs gui
+Terminal=false
+Type=Application
+Categories=System;Utility;
+Keywords=linux;assistant;offline;ai;persian;

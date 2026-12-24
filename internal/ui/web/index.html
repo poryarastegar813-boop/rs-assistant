@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RS — Local Linux Assistant</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='50%25' y='54%25' font-family='sans-serif' font-weight='bold' font-size='28' fill='white' text-anchor='middle' dominant-baseline='middle'%3ERS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">RS</div>
+        <div class="brand-text">
+          <div class="brand-title">RS Assistant</div>
+          <div class="brand-sub" data-i18n="brand_sub">دستیار هوشمند آفلاین لینوکس</div>
+        </div>
+      </div>
+
+      <div class="status-pills">
+        <span class="pill pill-emerald" id="pill-offline">● OFFLINE</span>
+        <span class="pill pill-slate" id="pill-distro">Linux</span>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-view="chat">
+          <span class="nav-icon">⌘</span>
+          <span data-i18n="nav_chat">گفت‌وگو و برنامه‌ریزی</span>
+        </button>
+        <button class="nav-item" data-view="history">
+          <span class="nav-icon">◷</span>
+          <span data-i18n="nav_history">تاریخچه و ممیزی</span>
+        </button>
+        <button class="nav-item" data-view="system">
+          <span class="nav-icon">▤</span>
+          <span data-i18n="nav_system">منابع سخت‌افزاری</span>
+        </button>
+        <button class="nav-item" data-view="model">
+          <span class="nav-icon">◈</span>
+          <span data-i18n="nav_model">مدل هوش مصنوعی</span>
+        </button>
+        <button class="nav-item" data-view="security">
+          <span class="nav-icon">⛨</span>
+          <span data-i18n="nav_security">تنظیمات امنیتی</span>
+        </button>
+        <button class="nav-item" data-view="kb">
+          <span class="nav-icon">☰</span>
+          <span data-i18n="nav_kb">پایگاه دانش و قابلیت‌ها</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mini-telemetry">
+          <div class="mini-row"><span data-i18n="rs_ram">رم هسته RS</span><strong id="side-rs-rss" dir="ltr">—</strong></div>
+          <div class="mini-row"><span data-i18n="llm_ram">رم مدل</span><strong id="side-llm-rss" dir="ltr">0 MB</strong></div>
+          <div class="mini-row"><span data-i18n="telemetry_lbl">تله‌متری</span><strong class="text-emerald" dir="ltr">OFF</strong></div>
+        </div>
+        <button class="lang-toggle" id="btn-lang">English / LTR</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div>
+          <h1 id="page-title" data-i18n="nav_chat">گفت‌وگو و برنامه‌ریزی</h1>
+          <p id="page-subtitle" data-i18n="chat_subtitle">درخواست‌های فارسی یا انگلیسی بدون اجرای مستقیم Shell تحلیل و اعتبارسنجی می‌شوند.</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="chip" id="top-adapter">Adapter: —</span>
+          <span class="chip chip-sec" id="top-profile">Profile: balanced</span>
+        </div>
+      </header>
+
+      <!-- VIEW: CHAT & PLAN -->
+      <section class="view active" id="view-chat">
+        <div class="composer-card">
+          <div class="quick-prompts">
+            <button class="quick-btn" data-prompt="فایرفاکس را نصب کن">فایرفاکس را نصب کن</button>
+            <button class="quick-btn" data-prompt="فایل file.txt را در درایو D پیدا کن">پیداکردن file.txt در درایو D</button>
+            <button class="quick-btn" data-prompt="فضای اشغال‌شده دیسک را بررسی کن">بررسی فضای دیسک</button>
+            <button class="quick-btn" data-prompt="مشکلات اتصال وای‌فای را بررسی کن">عیب‌یابی وای‌فای</button>
+            <button class="quick-btn" data-prompt="اطلاعات سخت‌افزاری سیستم را نمایش بده">اطلاعات سخت‌افزار</button>
+            <button class="quick-btn" data-prompt="نرم‌افزارهای غیرضروری را شناسایی کن">پکیج‌های غیرضروری</button>
+            <button class="quick-btn" data-prompt="error: unable to lock database /var/lib/pacman/db.lck">تحلیل خطای pacman</button>
+          </div>
+          <div class="composer-row">
+            <textarea id="prompt-input" rows="2" placeholder="درخواست خود را به فارسی یا انگلیسی بنویسید... (مثال: فضای دیسک را بررسی کن)"></textarea>
+            <button class="btn btn-primary" id="btn-analyze" data-i18n="btn_analyze">تحلیل امن</button>
+          </div>
+          <div class="composer-options">
+            <label class="checkbox-label">
+              <input type="checkbox" id="chk-autorun" checked>
+              <span data-i18n="opt_autorun">اجرای خودکار عملیات فقط‌خواندنی (Read-Only)</span>
+            </label>
+            <span class="muted" id="last-latency" dir="ltr">—</span>
+          </div>
+        </div>
+
+        <div class="workspace-grid">
+          <!-- Pipeline Stages -->
+          <div class="panel">
+            <div class="panel-header">
+              <h2 data-i18n="pipeline_title">مراحل تحلیل هوشمند ترکیبی</h2>
+              <span class="badge badge-slate" id="engine-badge">—</span>
+            </div>
+            <div id="stages-list" class="stages-list">
+              <div class="empty-state" data-i18n="empty_pipeline">یک درخواست ارسال کنید تا مراحل سپر امنیتی، مسیر سریع، مدل محلی و سیاست‌سنجی نمایش داده شوند.</div>
+            </div>
+          </div>
+
+          <!-- Action Plan -->
+          <div class="panel">
+            <div class="panel-header">
+              <h2 data-i18n="plan_title">برنامه عملیاتی ساختاریافته</h2>
+              <span class="badge badge-slate" id="risk-badge">—</span>
+            </div>
+            <div id="plan-container" class="plan-container">
+              <div class="empty-state" data-i18n="empty_plan">هنوز برنامه عملیاتی ایجاد نشده است.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Execution Output Console -->
+        <div class="panel console-panel">
+          <div class="panel-header">
+            <h2 data-i18n="output_title">خروجی اجرا</h2>
+            <div class="console-meta">
+              <span id="exec-meta" class="muted" dir="ltr">—</span>
+              <button class="btn btn-sm btn-outline hidden" id="btn-rollback-last" data-i18n="btn_rollback">بازگردانی (Rollback)</button>
+            </div>
+          </div>
+          <pre id="console-output" class="console-output" dir="auto">Ready. Zero shell execution policy active.</pre>
+        </div>
+      </section>
+
+      <!-- VIEW: HISTORY & AUDIT -->
+      <section class="view" id="view-history">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 data-i18n="history_title">تاریخچه و لاگ ممیزی مقاوم در برابر دستکاری (SHA-256)</h2>
+            <div class="toolbar">
+              <input type="text" id="history-search" class="input" placeholder="جستجو...">
+              <button class="btn btn-outline" id="btn-verify-chain" data-i18n="btn_verify_chain">راستی‌آزمایی زنجیره</button>
+              <button class="btn btn-sm btn-outline" id="btn-refresh-history">↻</button>
+            </div>
+          </div>
+          <div id="chain-status" class="alert hidden"></div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th data-i18n="col_time">زمان</th>
+                  <th data-i18n="col_cat">دسته</th>
+                  <th data-i18n="col_action">عملیات</th>
+                  <th data-i18n="col_risk">خطر</th>
+                  <th data-i18n="col_status">وضعیت</th>
+                  <th data-i18n="col_summary">خلاصه</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2 data-i18n="snapshots_title">نسخه‌های پشتیبان بازیابی (Snapshots)</h2>
+          </div>
+          <div id="snapshots-list" class="list-cards"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: SYSTEM HARDWARE -->
+      <section class="view" id="view-system">
+        <div class="metrics-grid" id="hw-metrics"></div>
+        <div class="workspace-grid">
+          <div class="panel">
+            <div class="panel-header"><h2 data-i18n="os_env_title">محیط سیستم‌عامل و آداپتور</h2></div>
+            <div id="os-details" class="kv-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><h2 data-i18n="disks_title">حافظه‌های متصل (Mounts)</h2></div>
+            <div id="disks-list" class="list-cards"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: MODEL SETTINGS -->
+      <section class="view" id="view-model">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 data-i18n="model_status_title">وضعیت موتور هوش مصنوعی محلی (llama.cpp)</h2>
+            <button class="btn btn-outline" id="btn-unload-llm" data-i18n="btn_unload">تخلیه مدل از RAM</button>
+          </div>
+          <div id="llm-status-grid" class="kv-list"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><h2 data-i18n="model_cfg_title">تنظیمات مدل و منابع</h2></div>
+          <form id="model-form" class="form-grid">
+            <label><span data-i18n="lbl_llm_enabled">فعال‌سازی مدل محلی برای درخواست‌های پیچیده</span>
+              <input type="checkbox" id="cfg-llm-enabled"></label>
+            <label><span data-i18n="lbl_model_path">مسیر فایل مدل GGUF</span>
+              <input type="text" class="input" id="cfg-model-path" dir="ltr"></label>
+            <label><span data-i18n="lbl_server_path">مسیر باینری llama-server</span>
+              <input type="text" class="input" id="cfg-server-path" dir="ltr"></label>
+            <label><span data-i18n="lbl_threads">حداکثر ترد CPU</span>
+              <input type="number" class="input" id="cfg-threads" min="1" max="32"></label>
+            <label><span data-i18n="lbl_ctx">اندازه پنجره زمینه (Context)</span>
+              <input type="number" class="input" id="cfg-ctx" min="256" max="8192" step="256"></label>
+            <label><span data-i18n="lbl_idle">زمان بیکاری برای تخلیه خودکار (ثانیه)</span>
+              <input type="number" class="input" id="cfg-idle" min="15" max="3600"></label>
+            <label><span data-i18n="lbl_qkv">فشرده‌سازی حافظه KV (Q8_0)</span>
+              <input type="checkbox" id="cfg-qkv"></label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" data-i18n="btn_save">ذخیره تنظیمات</button>
+              <span id="model-save-msg" class="muted"></span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW: SECURITY SETTINGS -->
+      <section class="view" id="view-security">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 data-i18n="sec_shield_title">وضعیت سپر امنیتی و تشخیص ناهنجاری</h2>
+            <button class="btn btn-outline" id="btn-reset-lock" data-i18n="btn_reset_lock">بازگشایی قفل جلسه</button>
+          </div>
+          <div id="sec-stats-grid" class="kv-list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h2 data-i18n="sec_policy_title">سیاست‌های امنیتی (قوانین سخت قابل دور زدن نیستند)</h2></div>
+          <form id="sec-form" class="form-grid">
+            <label><span data-i18n="lbl_profile">پروفایل امنیتی</span>
+              <select class="input" id="cfg-sec-profile">
+                <option value="balanced">Balanced (پیش‌فرض)</option>
+                <option value="strict">Strict</option>
+                <option value="paranoid">Paranoid (تأیید حتی برای Read-Only)</option>
+              </select>
+            </label>
+            <label><span data-i18n="lbl_allow_priv">اجازه اجرای مدیریت‌شده با sudo</span>
+              <input type="checkbox" id="cfg-allow-priv"></label>
+            <label><span data-i18n="lbl_timeout">محدودیت زمان اجرا (ثانیه)</span>
+              <input type="number" class="input" id="cfg-cmd-timeout" min="1" max="300"></label>
+            <label><span data-i18n="lbl_roots">مسیرهای مجاز فایل (یک مسیر در هر خط)</span>
+              <textarea class="input" id="cfg-allowed-roots" rows="3" dir="ltr"></textarea></label>
+            <label><span data-i18n="lbl_redact">پنهان‌سازی خودکار کلیدها و رمزها</span>
+              <input type="checkbox" id="cfg-redact"></label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" data-i18n="btn_save">ذخیره تنظیمات</button>
+              <span id="sec-save-msg" class="muted"></span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW: KNOWLEDGE BASE & CAPABILITIES -->
+      <section class="view" id="view-kb">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 data-i18n="kb_title">پایگاه دانش آفلاین و مدیریت قابلیت‌ها</h2>
+            <input type="text" id="kb-search" class="input" placeholder="جستجو در خطاها و عملیات...">
+          </div>
+          <h3 class="subhead" data-i18n="kb_actions">عملیات ثبت‌شده و اعتبارسنجی‌شده (Allowlist)</h3>
+          <div id="kb-actions-grid" class="card-grid"></div>
+          <h3 class="subhead" data-i18n="kb_errors">امضاهای خطای شناخته‌شده لینوکس</h3>
+          <div id="kb-errors-grid" class="card-grid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Explicit Security Confirmation Modal -->
+  <div class="modal-backdrop hidden" id="approval-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 data-i18n="modal_title">تأیید امنیتی پیش از اجرا</h2>
+        <span class="badge" id="modal-risk">MEDIUM</span>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-phrase hidden" id="modal-phrase-wrap">
+        <label data-i18n="modal_phrase_lbl">برای تأیید عملیات پرخطر، عبارت <code>CONFIRM</code> یا <code>تأیید</code> را وارد کنید:</label>
+        <input type="text" id="modal-phrase-input" class="input" autocomplete="off">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="btn-modal-cancel" data-i18n="btn_cancel">انصراف</button>
+        <button class="btn btn-danger" id="btn-modal-confirm" data-i18n="btn_confirm">تأیید و اجرا</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

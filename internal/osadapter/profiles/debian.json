@@ -1,0 +1,19 @@
+{
+  "id": "debian",
+  "display_name": "Debian / Ubuntu",
+  "match_ids": ["debian", "ubuntu", "linuxmint", "pop", "kali", "zorin"],
+  "package_manager": "apt",
+  "init_system": "systemd",
+  "commands": {
+    "pkg_install": {"bin": "apt-get", "args": ["install", "-y", "{{package}}"], "requires_root": true},
+    "pkg_remove": {"bin": "apt-get", "args": ["remove", "-y", "{{package}}"], "requires_root": true},
+    "pkg_search": {"bin": "apt-cache", "args": ["search", "{{package}}"], "requires_root": false},
+    "pkg_unused_list": {"bin": "apt-get", "args": ["-s", "autoremove"], "requires_root": false},
+    "pkg_info": {"bin": "dpkg", "args": ["-s", "{{package}}"], "requires_root": false},
+    "cache_clean": {"bin": "apt-get", "args": ["clean"], "requires_root": true},
+    "service_status": {"bin": "systemctl", "args": ["status", "--no-pager", "{{service}}"], "requires_root": false},
+    "service_restart": {"bin": "systemctl", "args": ["restart", "{{service}}"], "requires_root": true}
+  },
+  "notes_en": "Debian/Ubuntu family adapter using apt-get, dpkg, and systemd.",
+  "notes_fa": "آداپتور خانواده Debian/Ubuntu با استفاده از apt-get، dpkg و systemd."
+}

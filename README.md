@@ -1,0 +1,85 @@
+# RS — Offline Bilingual Local Intelligent Assistant for Linux
+
+**RS** یک دستیار هوشمند محلی، کاملاً آفلاین، سبک و امنیت‌محور برای سیستم‌عامل لینوکس (با بهینه‌سازی اولیه برای **Arch Linux**) است که درخواست‌های کاربران را به زبان طبیعی **فارسی و انگلیسی** درک می‌کند، محیط سیستم‌عامل را می‌شناسد، برنامه عملیاتی ساختاریافته می‌سازد و پس از نمایش شفاف جزئیات و دریافت **تأیید صریح کاربر**، عملیات را با حداقل سطح دسترسی و **بدون اجرای مستقیم Shell** انجام می‌دهد.
+
+---
+
+## ویژگی‌های کلیدی (Key Highlights)
+
+- **کاملاً محلی و آفلاین (Zero Telemetry):** بدون ارسال داده به سرور خارجی، بدون CDN، با باینری `llama-server` کامپایل‌شده با `-DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF`.
+- **حجم کل زیر ۱ گیگابایت:** باینری هسته RS + `llama-server` + پایگاه دانش + مدل چندزبانه Q4_K_M (درمجموع ~410 تا 545 مگابایت).
+- **معماری هوشمند ترکیبی (Hybrid Fast-Path + Lazy LLM):**
+  - درخواست‌های رایج با مسیر سریع قطعی (Zero LLM) در چند میلی‌ثانیه پردازش می‌شوند.
+  - تنها درخواست‌های پیچیده، مبهم یا تحلیل خطاهای طولانی به موتور محلی `llama.cpp` واگذار می‌شوند.
+  - مدل هوش مصنوعی پس از مدت بیکاری به‌طور خودکار از RAM تخلیه می‌شود (`0 MB` مصرف مدل در زمان بیکاری).
+- **امنیت لایه‌بندی‌شده (Defense-in-Depth):**
+  - عدم استفاده مطلق از `/bin/sh -c` — تنها اجرای مستقیم `exec.CommandContext(ctx, bin, argv...)`.
+  - رجیستری اکشن‌های تایپ‌شده (Allowlist) + اعتبارسنجی دقیق پارامترها.
+  - سپر ضد تزریق پرامپت (فارسی + انگلیسی)، پاک‌سازی کاراکترهای BiDi/کنترلی و پنهان‌سازی خودکار اسرار.
+  - محافظت مسیر با `os.Root` (Go 1.24) و جلوگیری از Path Traversal و فرار Symlink.
+  - قوانین سخت غیرقابل دور زدن (تأیید کاربر نمی‌تواند Hard-Block را لغو کند).
+  - توکن تأیید یک‌بارمصرف HMAC-SHA256 متصل به `PlanHash` + جلوگیری از Replay Attack.
+  - لاگ ممیزی زنجیره‌شده با SHA-256 (مقاوم در برابر دستکاری) در SQLite WAL.
+  - پشتیبان‌گیری و بازیابی (Rollback) تأییدشده با SHA-256 برای عملیات قابل بازگشت.
+- **دو رابط همگام با یک هسته مرکزی مشترک:**
+  - **CLI حرفه‌ای و قابل اسکریپت‌نویسی** (`--json` و کدهای خروج استاندارد).
+  - **رابط گرافیکی دسکتاپ مدرن RTL/LTR** (فارسی و انگلیسی، بدون وابستگی به Electron یا اینترنت، نمایش مراحل تحلیل، برنامه عملیاتی، پنجره تأیید امنیتی، کنسول اجرا، تاریخچه و ممیزی، منابع سخت‌افزاری، تنظیمات مدل و امنیت، و پایگاه دانش).
+- **معماری توسعه‌پذیر توزیع‌ها:** پروفایل‌های اعلانی JSON (`arch`, `debian`, `fedora`, `generic`) — امکان افزودن توزیع جدید از `~/.config/rs/distros/` بدون بازنویسی هسته.
+
+---
+
+## شروع سریع (Quickstart)
+
+```bash
+# Build stripped RS binary
+CGO_ENABLED=1 go build -trimpath -ldflags="-s -w" -o dist/bin/rs ./cmd/rs
+
+# Run system diagnostics & OS adapter check
+./dist/bin/rs doctor
+
+# Plan & execute safe read-only requests (Persian or English)
+./dist/bin/rs ask "اطلاعات سخت‌افزاری سیستم را نمایش بده"
+./dist/bin/rs ask "فضای اشغال‌شده دیسک را بررسی کن"
+./dist/bin/rs ask "مشکلات اتصال وای‌فای را بررسی کن"
+./dist/bin/rs ask "فایل file.txt را در درایو D پیدا کن"
+./dist/bin/rs ask "نرم‌افزارهای غیرضروری را شناسایی کن"
+
+# Mutating operations ALWAYS stop for explicit confirmation
+./dist/bin/rs ask "فایرفاکس را نصب کن"
+
+# Verify SHA-256 tamper-evident audit chain
+./dist/bin/rs audit verify
+
+# Launch modern RTL/LTR local desktop GUI
+./dist/bin/rs gui
+
+# Optional: build lean CPU-only llama-server & download a multilingual Q4_K_M model
+./scripts/build-llama.sh
+./scripts/download-model.sh ~/.local/share/rs/models qwen3-0.6b
+```
+
+---
+
+## مستندات فنی
+
+- [معماری و ADRها (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)
+- [مدل تهدید STRIDE و سیاست امنیتی (`docs/THREAT_MODEL.md`)](docs/THREAT_MODEL.md)
+- [قراردادهای ماژول، معیارهای کیفیت و نقشه راه (`docs/MODULE_CONTRACTS.md`)](docs/MODULE_CONTRACTS.md)
+- [نتایج واقعی بنچمارک و ارزیابی مدل‌ها (`docs/BENCHMARKS.md`)](docs/BENCHMARKS.md)
+
+---
+
+## کدهای خروج CLI
+
+| Exit Code | Meaning |
+|---|---|
+| `0` | Success |
+| `1` | Runtime error |
+| `2` | Invalid usage |
+| `3` | Blocked by non-negotiable security policy |
+| `4` | Explicit user approval required |
+| `5` | Ambiguous request (clarification required) |
+
+## مجوز
+
+Apache-2.0 — مشاهده فایل [LICENSE](LICENSE).
