@@ -1,0 +1,94 @@
+name: RS Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing git tag to build and attach binaries to (e.g. v0.2.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release-linux-amd64:
+    runs-on: ubuntu-24.04
+    env:
+      TARGET_TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: Validate release tag format
+        run: |
+          if [[ ! "$TARGET_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid release tag: $TARGET_TAG"
+            exit 1
+          fi
+          echo "Preparing release assets for tag: $TARGET_TAG"
+
+      - name: Checkout target tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.sha }}
+
+      - name: Set up Go 1.24
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24.x"
+          cache: true
+
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev cmake build-essential
+
+      - name: Verify Go code and run race tests
+        run: |
+          go vet ./...
+          go test -race -count=1 ./...
+
+      - name: Build stripped rs binary
+        run: |
+          mkdir -p dist/release
+          CGO_ENABLED=1 go build -trimpath -ldflags="-s -w" -o dist/release/rs-linux-amd64 ./cmd/rs
+          chmod +x dist/release/rs-linux-amd64
+          ./dist/release/rs-linux-amd64 version
+          ldd dist/release/rs-linux-amd64 || true
+
+      - name: Build static CPU-only llama-server binary
+        run: |
+          bash ./scripts/build-llama.sh "$RUNNER_TEMP/llama.cpp" "$RUNNER_TEMP/llama-build" dist/release
+          mv dist/release/llama-server dist/release/llama-server-linux-amd64
+          chmod +x dist/release/llama-server-linux-amd64
+          ./dist/release/llama-server-linux-amd64 --version || true
+          ldd dist/release/llama-server-linux-amd64 || true
+
+      - name: Package release archive and SHA256SUMS
+        run: |
+          PKG_DIR="$RUNNER_TEMP/rs-${TARGET_TAG}-linux-amd64"
+          mkdir -p "$PKG_DIR/scripts"
+          cp dist/release/rs-linux-amd64 "$PKG_DIR/rs"
+          cp dist/release/llama-server-linux-amd64 "$PKG_DIR/llama-server"
+          cp scripts/download-model.sh "$PKG_DIR/scripts/download-model.sh"
+          cp README.md LICENSE "$PKG_DIR/"
+          tar -C "$RUNNER_TEMP" -czf "dist/release/rs-${TARGET_TAG}-linux-amd64.tar.gz" "rs-${TARGET_TAG}-linux-amd64"
+          cd dist/release
+          sha256sum rs-linux-amd64 llama-server-linux-amd64 "rs-${TARGET_TAG}-linux-amd64.tar.gz" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          ls -lh
+
+      - name: Upload assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ASSETS=(
+            "dist/release/rs-linux-amd64"
+            "dist/release/llama-server-linux-amd64"
+            "dist/release/rs-${TARGET_TAG}-linux-amd64.tar.gz"
+            "dist/release/SHA256SUMS"
+          )
+          if gh release view "$TARGET_TAG" >/dev/null 2>&1; then
+            gh release upload "$TARGET_TAG" "${ASSETS[@]}" --clobber
+          else
+            gh release create "$TARGET_TAG" "${ASSETS[@]}" --generate-notes
+          fi
