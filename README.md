@@ -31,41 +31,57 @@
 ## شروع سریع (Quickstart)
 
 ```bash
-# Build stripped RS binary
-CGO_ENABLED=1 go build -trimpath -ldflags="-s -w" -o dist/bin/rs ./cmd/rs
+# Build stripped RS binary (8.63 MB) & run full tests
+make build
+make test-race
+
+# Or install into ~/.local/bin (no root required)
+make install
 
 # Run system diagnostics & OS adapter check
-./dist/bin/rs doctor
+rs doctor
 
 # Plan & execute safe read-only requests (Persian or English)
-./dist/bin/rs ask "اطلاعات سخت‌افزاری سیستم را نمایش بده"
-./dist/bin/rs ask "فضای اشغال‌شده دیسک را بررسی کن"
-./dist/bin/rs ask "مشکلات اتصال وای‌فای را بررسی کن"
-./dist/bin/rs ask "فایل file.txt را در درایو D پیدا کن"
-./dist/bin/rs ask "نرم‌افزارهای غیرضروری را شناسایی کن"
+rs ask "اطلاعات سخت‌افزاری سیستم را نمایش بده"
+rs ask "فضای اشغال‌شده دیسک را بررسی کن"
+rs ask "مشکلات اتصال وای‌فای را بررسی کن"
+rs ask "فایل file.txt را در درایو D پیدا کن"
+rs ask "نرم‌افزارهای غیرضروری را شناسایی کن"
 
-# Mutating operations ALWAYS stop for explicit confirmation
-./dist/bin/rs ask "فایرفاکس را نصب کن"
+# Mutating operations ALWAYS stop for explicit confirmation (exit=4)
+rs ask "فایرفاکس را نصب کن"
 
 # Verify SHA-256 tamper-evident audit chain
-./dist/bin/rs audit verify
+rs audit verify
 
 # Launch modern RTL/LTR local desktop GUI
-./dist/bin/rs gui
+rs gui
 
-# Optional: build lean CPU-only llama-server & download a multilingual Q4_K_M model
-./scripts/build-llama.sh
-./scripts/download-model.sh ~/.local/share/rs/models qwen3-0.6b
+# Optional: build lean CPU-only llama-server (19.54 MB) & download recommended model (508 MB, Apache-2.0)
+make build-llama
+make download-model MODEL_PRESET=qwen3.5-0.8b
+rs model verify
+
+# Uninstall (keeps config/history unless --purge-data is passed)
+./scripts/uninstall.sh
+```
+
+### نصب روی Arch Linux (PKGBUILD)
+
+```bash
+cd packaging/arch
+makepkg -si
 ```
 
 ---
 
-## مستندات فنی
+## مستندات فنی و حاکمیت پروژه
 
 - [معماری و ADRها (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)
 - [مدل تهدید STRIDE و سیاست امنیتی (`docs/THREAT_MODEL.md`)](docs/THREAT_MODEL.md)
 - [قراردادهای ماژول، معیارهای کیفیت و نقشه راه (`docs/MODULE_CONTRACTS.md`)](docs/MODULE_CONTRACTS.md)
 - [نتایج واقعی بنچمارک و ارزیابی مدل‌ها (`docs/BENCHMARKS.md`)](docs/BENCHMARKS.md)
+- [سیاست امنیتی (`SECURITY.md`)](SECURITY.md) · [راهنمای مشارکت (`CONTRIBUTING.md`)](CONTRIBUTING.md) · [تاریخچه تغییرات (`CHANGELOG.md`)](CHANGELOG.md)
 
 ---
 

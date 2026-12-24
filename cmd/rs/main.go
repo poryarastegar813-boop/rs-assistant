@@ -87,7 +87,6 @@ func runAsk(ctx context.Context, engine *core.Engine, args []string) {
 	autoRO := fs.Bool("auto", true, "auto-execute read-only actions")
 	approve := fs.Bool("approve", false, "explicitly approve a mutating plan (requires --phrase for high risk)")
 	phrase := fs.String("phrase", "", "typed confirmation phrase for high-risk actions (CONFIRM or تأیید)")
-	yes := fs.Bool("y", false, "interactive prompt shortcut? No — prompts on TTY only unless --approve is passed")
 	_ = fs.Parse(args)
 
 	query := strings.TrimSpace(strings.Join(fs.Args(), " "))
@@ -125,7 +124,7 @@ func runAsk(ctx context.Context, engine *core.Engine, args []string) {
 			os.Exit(res.ExitCode)
 		}
 		// Interactive TTY confirmation prompt.
-		if isTerminal() && !*yes {
+		if isTerminal() {
 			fmt.Print("\nApprove and execute this plan? [y/N]: ")
 			in, _ := bufio.NewReader(os.Stdin).ReadString('\n')
 			in = strings.TrimSpace(strings.ToLower(in))
@@ -292,8 +291,15 @@ func runModel(engine *core.Engine, args []string) {
 			os.Exit(1)
 		}
 		fmt.Println("LLM unloaded (0 MB model RAM).")
+	case "verify":
+		sum, ok, err := engine.VerifyModelSHA256()
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "rs model verify: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Printf("SHA-256: %s (verified=%v)\n", sum, ok)
 	default:
-		fmt.Fprintln(os.Stderr, "usage: rs model [status|unload]")
+		fmt.Fprintln(os.Stderr, "usage: rs model [status|verify|unload]")
 		os.Exit(2)
 	}
 }
@@ -441,7 +447,7 @@ Usage:
   rs audit verify
   rs rollback <snapshot-or-plan-id>
   rs kb [query] [--json]
-  rs model [status|unload]
+  rs model [status|verify|unload]
   rs version
 
 Exit Codes:

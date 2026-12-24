@@ -43,6 +43,9 @@
       toggle_lbl: "English / LTR",
       empty_pipeline: "یک درخواست ارسال کنید تا مراحل تحلیل نمایش داده شوند.",
       empty_plan: "هنوز برنامه عملیاتی ایجاد نشده است.",
+      prompt_ph: "درخواست خود را به فارسی یا انگلیسی بنویسید... (مثال: فضای دیسک را بررسی کن)",
+      history_ph: "جستجو در تاریخچه...",
+      kb_ph: "جستجو در خطاها و عملیات...",
     },
     en: {
       brand_sub: "Offline Intelligent Linux Assistant",
@@ -85,6 +88,9 @@
       toggle_lbl: "فارسی / RTL",
       empty_pipeline: "Submit a request to inspect security, fast-path, LLM, and policy stages.",
       empty_plan: "No action plan generated yet.",
+      prompt_ph: "Describe your request in Persian or English... (e.g. Check disk space)",
+      history_ph: "Search audit history...",
+      kb_ph: "Search errors and actions...",
     }
   };
 
@@ -112,6 +118,10 @@
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const k = el.getAttribute("data-i18n");
       if (I18N[lang][k]) el.textContent = I18N[lang][k];
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+      const k = el.getAttribute("data-i18n-placeholder");
+      if (I18N[lang][k]) el.setAttribute("placeholder", I18N[lang][k]);
     });
     $("btn-lang").textContent = I18N[lang].toggle_lbl;
     if (currentPlan) renderPlan(currentPlan);

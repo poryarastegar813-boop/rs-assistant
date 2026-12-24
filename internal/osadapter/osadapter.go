@@ -2,6 +2,7 @@ package osadapter
 
 import (
 	"bufio"
+	"context"
 	"embed"
 	"encoding/json"
 	"fmt"
@@ -10,6 +11,7 @@ import (
 	"os/user"
 	"path/filepath"
 	"runtime"
+	"sort"
 	"strconv"
 	"strings"
 	"syscall"
@@ -170,12 +172,13 @@ func (r *Registry) Match(override, distroID, distroLike string) DistroProfile {
 	return DistroProfile{ID: "generic", DisplayName: "Generic Linux", Commands: map[string]CommandTemplate{}}
 }
 
-// ProfileIDs returns sorted/available distro adapter IDs.
+// ProfileIDs returns sorted available distro adapter IDs.
 func (r *Registry) ProfileIDs() []string {
 	ids := make([]string, 0, len(r.Profiles))
 	for id := range r.Profiles {
 		ids = append(ids, id)
 	}
+	sort.Strings(ids)
 	return ids
 }
 
@@ -498,15 +501,23 @@ func readMounts() []MountInfo {
 }
 
 func detectCoreServices() []string {
-	if _, err := exec.LookPath("systemctl"); err != nil {
+	systemctl, err := exec.LookPath("systemctl")
+	if err != nil {
 		return nil
 	}
 	candidates := []string{"NetworkManager", "systemd-resolved", "sshd", "bluetooth", "pipewire", "docker"}
+	args := append([]string{"is-active"}, candidates...)
+	ctx, cancel := context.WithTimeout(context.Background(), 1500*time.Millisecond)
+	defer cancel()
+	out, _ := exec.CommandContext(ctx, systemctl, args...).Output()
+	lines := strings.Split(strings.TrimSpace(string(out)), "\n")
+	if len(lines) != len(candidates) {
+		return nil
+	}
 	var active []string
-	for _, svc := range candidates {
-		cmd := exec.Command("systemctl", "is-active", "--quiet", svc)
-		if err := cmd.Run(); err == nil {
-			active = append(active, svc)
+	for i, state := range lines {
+		if strings.TrimSpace(state) == "active" {
+			active = append(active, candidates[i])
 		}
 	}
 	return active

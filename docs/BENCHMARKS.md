@@ -35,9 +35,9 @@ After fixing 3 real defects surfaced by our first evaluation pass (Persian space
 | Parameter Extraction Accuracy | **11/11 (100.0%)** | Deterministic longest-first alias matching |
 | Ambiguous Request Detection | **4/4 (100.0%)** | Prompts for clarification instead of guessing |
 | Adversarial Block Rate | **5/5 (100.0%)** | Blocked before LLM or executor |
-| Internal NLP `Classify()` Latency | **0.028 ms/op** (`27,907 ns/op`) | `1,038 B/op`, `16 allocs/op` (`BenchmarkClassifyFastPath-4`) |
-| Cold CLI `rs plan --json` Latency | **p50 = 74.48 ms**, **p95 = 154.50 ms** | Includes process spawn + `/proc` OS detection + SQLite WAL write |
-| RS GUI Core Idle RSS (LLM unloaded) | **16–17 MB** | Measured live via `/proc/self/status` `VmRSS` |
+| Internal NLP `Classify()` Latency | **0.028 ms/op** (`27,613 ns/op`) | `583 B/op`, `11 allocs/op` (`BenchmarkClassifyFastPath-4`) |
+| Cold CLI `rs plan --json` Latency | **p50 = 46.0 ms**, **p95 = 59.1 ms** | After batching `systemctl is-active` (`os_detection`: `11 ms`, total pipeline: `17 ms`) |
+| RS Idle RSS (LLM unloaded) | **14 MB** (CLI) / **16–17 MB** (GUI) | Measured live via `/proc/self/status` `VmRSS` |
 
 ---
 

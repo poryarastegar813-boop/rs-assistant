@@ -70,7 +70,7 @@ type Config struct {
 func DefaultDirs() (configDir, dataDir, runtimeDir string) {
 	home, err := os.UserHomeDir()
 	if err != nil || home == "" {
-		home = "/tmp/rs-user"
+		home = filepath.Join(os.TempDir(), "rs-user")
 	}
 	if xdg := os.Getenv("XDG_CONFIG_HOME"); xdg != "" {
 		configDir = filepath.Join(xdg, "rs")
@@ -158,17 +158,30 @@ func findDefaultLlamaServer(dataDir string) string {
 	return filepath.Join(dataDir, "bin", "llama-server")
 }
 
+// DefaultModelName is the empirically recommended Apache-2.0 multilingual GGUF model (see docs/BENCHMARKS.md).
+const DefaultModelName = "Qwen3.5-0.8B-Q4_K_M.gguf"
+
 func findDefaultModel(dataDir string) string {
 	modelDir := filepath.Join(dataDir, "models")
-	entries, err := os.ReadDir(modelDir)
-	if err == nil {
+	preferred := []string{
+		DefaultModelName,
+		"Qwen3-0.6B-Q4_K_M.gguf",
+		"qwen2.5-0.5b-instruct-q4_k_m.gguf",
+	}
+	for _, name := range preferred {
+		candidate := filepath.Join(modelDir, name)
+		if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
+			return candidate
+		}
+	}
+	if entries, err := os.ReadDir(modelDir); err == nil {
 		for _, e := range entries {
 			if !e.IsDir() && filepath.Ext(e.Name()) == ".gguf" {
 				return filepath.Join(modelDir, e.Name())
 			}
 		}
 	}
-	return filepath.Join(modelDir, "Qwen3-0.6B-Q4_K_M.gguf")
+	return filepath.Join(modelDir, DefaultModelName)
 }
 
 // ConfigPath returns the canonical path to config.json.

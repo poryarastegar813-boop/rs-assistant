@@ -369,9 +369,7 @@ func Classify(rawInput string) IntentResult {
 	return res
 }
 
-func extractPackage(norm, flat string, isInstall bool) string {
-	lower := strings.ToLower(norm)
-	// Match longest alias first so "neovim" deterministically beats "vim" (never rely on Go map order!).
+var sortedPkgAliases = func() []string {
 	keys := make([]string, 0, len(pkgAliases))
 	for alias := range pkgAliases {
 		keys = append(keys, alias)
@@ -383,7 +381,12 @@ func extractPackage(norm, flat string, isInstall bool) string {
 		}
 		return keys[i] < keys[j]
 	})
-	for _, alias := range keys {
+	return keys
+}()
+
+func extractPackage(norm, flat string, isInstall bool) string {
+	lower := strings.ToLower(norm)
+	for _, alias := range sortedPkgAliases {
 		canonical := pkgAliases[alias]
 		aliasFlat := strings.ReplaceAll(strings.ToLower(alias), "\u200c", "")
 		if len([]rune(aliasFlat)) <= 2 {

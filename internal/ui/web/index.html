@@ -88,7 +88,7 @@
             <button class="quick-btn" data-prompt="error: unable to lock database /var/lib/pacman/db.lck">تحلیل خطای pacman</button>
           </div>
           <div class="composer-row">
-            <textarea id="prompt-input" rows="2" placeholder="درخواست خود را به فارسی یا انگلیسی بنویسید... (مثال: فضای دیسک را بررسی کن)"></textarea>
+            <textarea id="prompt-input" rows="2" data-i18n-placeholder="prompt_ph" placeholder="درخواست خود را به فارسی یا انگلیسی بنویسید... (مثال: فضای دیسک را بررسی کن)"></textarea>
             <button class="btn btn-primary" id="btn-analyze" data-i18n="btn_analyze">تحلیل امن</button>
           </div>
           <div class="composer-options">
@@ -143,12 +143,12 @@
           <div class="panel-header">
             <h2 data-i18n="history_title">تاریخچه و لاگ ممیزی مقاوم در برابر دستکاری (SHA-256)</h2>
             <div class="toolbar">
-              <input type="text" id="history-search" class="input" placeholder="جستجو...">
+              <input type="text" id="history-search" class="input" data-i18n-placeholder="history_ph" placeholder="جستجو...">
               <button class="btn btn-outline" id="btn-verify-chain" data-i18n="btn_verify_chain">راستی‌آزمایی زنجیره</button>
-              <button class="btn btn-sm btn-outline" id="btn-refresh-history">↻</button>
+              <button class="btn btn-sm btn-outline" id="btn-refresh-history" aria-label="Refresh history">↻</button>
             </div>
           </div>
-          <div id="chain-status" class="alert hidden"></div>
+          <div id="chain-status" class="alert hidden" dir="auto"></div>
           <div class="table-wrap">
             <table class="table">
               <thead>
@@ -265,7 +265,7 @@
         <div class="panel">
           <div class="panel-header">
             <h2 data-i18n="kb_title">پایگاه دانش آفلاین و مدیریت قابلیت‌ها</h2>
-            <input type="text" id="kb-search" class="input" placeholder="جستجو در خطاها و عملیات...">
+            <input type="text" id="kb-search" class="input" data-i18n-placeholder="kb_ph" placeholder="جستجو در خطاها و عملیات...">
           </div>
           <h3 class="subhead" data-i18n="kb_actions">عملیات ثبت‌شده و اعتبارسنجی‌شده (Allowlist)</h3>
           <div id="kb-actions-grid" class="card-grid"></div>

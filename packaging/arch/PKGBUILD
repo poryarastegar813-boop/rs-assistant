@@ -1,4 +1,4 @@
-# Maintainer: RS Open-Source Team
+# Maintainer: RS Open-Source Contributors
 pkgname=rs-assistant
 pkgver=0.1.0
 pkgrel=1
@@ -13,18 +13,25 @@ optdepends=(
   'chromium: native chromeless app window mode for RS GUI'
 )
 makedepends=('go' 'gcc' 'cmake')
+# For GitHub releases, set source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+# and populate sha256sums using `updpkgsums`.
 source=()
 sha256sums=()
 
 build() {
-  cd "$srcdir/RS"
-  CGO_ENABLED=1 go build -trimpath -ldflags="-s -w" -o rs ./cmd/rs
+  cd "${startdir}"
+  CGO_ENABLED=1 go build -trimpath -ldflags="-s -w" -o "$srcdir/rs" ./cmd/rs
+}
+
+check() {
+  cd "${startdir}"
+  go vet ./...
+  go test -count=1 ./...
 }
 
 package() {
-  cd "$srcdir/RS"
-  install -Dm755 rs "$pkgdir/usr/bin/rs"
-  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
-  install -Dm644 packaging/arch/rs-assistant.desktop "$pkgdir/usr/share/applications/rs-assistant.desktop"
-  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm755 "$srcdir/rs" "$pkgdir/usr/bin/rs"
+  install -Dm644 "${startdir}/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "${startdir}/packaging/arch/rs-assistant.desktop" "$pkgdir/usr/share/applications/rs-assistant.desktop"
+  install -Dm644 "${startdir}/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
 }

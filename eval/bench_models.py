@@ -11,10 +11,29 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-RS_BIN = ROOT / "dist" / "bin" / "rs"
+RS_BIN = Path(os.environ.get("RS_BIN", ROOT / "dist" / "bin" / "rs"))
 DATASET = ROOT / "eval" / "dataset_holdout.jsonl"
-LLAMA_SERVER = Path("/home/antigravity/.cache/rs-build/llama-build/bin/llama-server")
-MODELS_DIR = Path("/home/antigravity/.cache/rs-build/models")
+
+
+def _find_first(candidates):
+    for c in candidates:
+        p = Path(c)
+        if p.exists():
+            return p
+    return Path(candidates[0])
+
+
+LLAMA_SERVER = _find_first([
+    os.environ.get("RS_LLAMA_SERVER", ""),
+    ROOT / "dist" / "bin" / "llama-server",
+    Path.home() / ".local" / "share" / "rs" / "bin" / "llama-server",
+    Path.home() / ".cache" / "rs-build" / "llama-build" / "bin" / "llama-server",
+])
+MODELS_DIR = _find_first([
+    os.environ.get("RS_MODELS_DIR", ""),
+    Path.home() / ".local" / "share" / "rs" / "models",
+    Path.home() / ".cache" / "rs-build" / "models",
+])
 OUT_JSON = ROOT / "eval" / "results.json"
 
 ALLOWED_ACTIONS = [

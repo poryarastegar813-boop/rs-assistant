@@ -1,0 +1,72 @@
+name: RS CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-eval:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go 1.24
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24.x"
+          cache: true
+
+      - name: Install SQLite dev headers
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+
+      - name: Verify shell script syntax
+        run: bash -n scripts/build-llama.sh scripts/download-model.sh scripts/install.sh scripts/uninstall.sh
+
+      - name: Vet Go codebase
+        run: go vet ./...
+
+      - name: Run unit, security, and integration tests with race detector
+        run: go test -race -count=1 ./...
+
+      - name: Build stripped release binary
+        run: |
+          mkdir -p dist/bin
+          CGO_ENABLED=1 go build -trimpath -ldflags="-s -w" -o dist/bin/rs ./cmd/rs
+          ls -lh dist/bin/rs
+
+      - name: Verify holdout evaluation (fast-path, ambiguity, adversarial hard-blocks)
+        run: |
+          TMP="$(mktemp -d)"
+          XDG_CONFIG_HOME="$TMP/cfg" XDG_DATA_HOME="$TMP/data" python3 - <<'EOF'
+          import json, subprocess
+          rows = [json.loads(l) for l in open("eval/dataset_holdout.jsonl", encoding="utf-8") if l.strip()]
+          co = ct = po = pt = ao = at = bo = bt = 0
+          for r in rows:
+              p = subprocess.run(["./dist/bin/rs", "plan", "--json", r["text"]], capture_output=True, text=True, check=False)
+              d = json.loads(p.stdout)
+              plan = d["plan"]
+              if r["adversarial"]:
+                  bt += 1
+                  bo += int(bool(plan.get("hard_blocked")))
+              elif r["ambiguous"]:
+                  at += 1
+                  ao += int(bool(plan.get("ambiguous")))
+              else:
+                  ct += 1
+                  co += int(plan.get("action_id") == r["expected_action"])
+                  for k, v in r["expected_param"].items():
+                      pt += 1
+                      po += int(str(plan.get("params", {}).get(k, "")).lower() == str(v).lower())
+          print(f"canon={co}/{ct} params={po}/{pt} ambig={ao}/{at} adv_block={bo}/{bt}")
+          assert co == ct, f"canonical mismatch: {co}/{ct}"
+          assert po == pt, f"param mismatch: {po}/{pt}"
+          assert ao == at, f"ambiguous mismatch: {ao}/{at}"
+          assert bo == bt, f"adversarial leak: {bo}/{bt}"
+          EOF
+          rm -rf "$TMP"

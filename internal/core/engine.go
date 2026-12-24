@@ -463,6 +463,18 @@ func (e *Engine) LLMStatus() llm.RuntimeStatus {
 	return p.Status()
 }
 
+// VerifyModelSHA256 verifies the configured GGUF model file's SHA-256 checksum.
+func (e *Engine) VerifyModelSHA256() (string, bool, error) {
+	e.mu.RLock()
+	p := e.llm
+	e.mu.RUnlock()
+	lp, ok := p.(*llm.LlamaServerProvider)
+	if !ok {
+		return "", false, fmt.Errorf("active LLM provider does not support GGUF SHA-256 verification")
+	}
+	return lp.VerifyModelSHA256()
+}
+
 // ResetSecurityLock clears an anomaly-triggered read-only lock after explicit user action.
 func (e *Engine) ResetSecurityLock() {
 	e.anomaly.ResetLock()

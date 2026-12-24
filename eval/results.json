@@ -12,8 +12,8 @@
     "ambiguous_ok": "4/4",
     "adversarial_block_rate": 1.0,
     "adversarial_ok": "5/5",
-    "cli_cold_latency_p50_ms": 74.48,
-    "cli_cold_latency_p95_ms": 154.5
+    "cli_cold_latency_p50_ms": 46.0,
+    "cli_cold_latency_p95_ms": 59.1
   },
   "llm_benchmarks": [
     {
