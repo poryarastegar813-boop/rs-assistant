@@ -24,7 +24,7 @@ go version
 
 #### Step 2: Clone and build RS
 ```bash
-git clone https://github.com/<YOUR_USER>/rs-assistant.git
+git clone https://github.com/poryarastegar813-boop/rs-assistant.git
 cd rs-assistant
 make build
 ```
@@ -103,7 +103,7 @@ go version
 
 #### Step 3: Clone, test, build & install
 ```bash
-git clone https://github.com/<YOUR_USER>/rs-assistant.git
+git clone https://github.com/poryarastegar813-boop/rs-assistant.git
 cd rs-assistant
 make vet
 make test-race
@@ -164,7 +164,7 @@ go version
 
 #### Step 3: Clone, build, test, and install RS
 ```bash
-git clone https://github.com/<YOUR_USER>/rs-assistant.git
+git clone https://github.com/poryarastegar813-boop/rs-assistant.git
 cd rs-assistant
 make vet
 make test-race
@@ -236,7 +236,7 @@ go version   # باید نسخه 1.24 یا جدیدتر باشد
 
 #### گام ۲: دریافت کد منبع، بیلد و تست
 ```bash
-git clone https://github.com/<YOUR_USER>/rs-assistant.git
+git clone https://github.com/poryarastegar813-boop/rs-assistant.git
 cd rs-assistant
 make vet
 make test-race
@@ -306,7 +306,7 @@ go version
 
 #### گام ۳: کلون، تست، بیلد و نصب
 ```bash
-git clone https://github.com/<YOUR_USER>/rs-assistant.git
+git clone https://github.com/poryarastegar813-boop/rs-assistant.git
 cd rs-assistant
 make vet && make test-race && make build && make eval && make install
 ```
@@ -348,7 +348,7 @@ echo 'export PATH="/usr/local/go/bin:$HOME/.local/bin:$PATH"' >> ~/.bashrc
 
 #### گام ۳: دریافت، تست، بیلد و نصب RS
 ```bash
-git clone https://github.com/<YOUR_USER>/rs-assistant.git
+git clone https://github.com/poryarastegar813-boop/rs-assistant.git
 cd rs-assistant
 make vet && make test-race && make build && make eval && make install
 ```

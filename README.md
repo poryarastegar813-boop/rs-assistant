@@ -36,7 +36,7 @@ Full detailed guide with troubleshooting: **[docs/INSTALL.md](docs/INSTALL.md)**
 ```bash
 sudo pacman -S --needed base-devel go sqlite cmake git curl python
 # Optional: sudo pacman -S --needed networkmanager pacman-contrib chromium
-git clone https://github.com/<YOUR_USER>/rs-assistant.git && cd rs-assistant
+git clone https://github.com/poryarastegar813-boop/rs-assistant.git && cd rs-assistant
 make vet && make test-race && make build && make eval && make install
 # Or native Arch package: cd packaging/arch && makepkg -si
 export PATH="$HOME/.local/bin:$PATH"
@@ -52,7 +52,7 @@ curl -fSLO "https://go.dev/dl/go${GO_VER}.linux-amd64.tar.gz"
 sudo rm -rf /usr/local/go && sudo tar -C /usr/local -xzf "go${GO_VER}.linux-amd64.tar.gz"
 rm "go${GO_VER}.linux-amd64.tar.gz"
 export PATH="/usr/local/go/bin:$HOME/.local/bin:$PATH"
-git clone https://github.com/<YOUR_USER>/rs-assistant.git && cd rs-assistant
+git clone https://github.com/poryarastegar813-boop/rs-assistant.git && cd rs-assistant
 make vet && make test-race && make build && make eval && make install
 rs doctor && rs gui
 ```
@@ -99,7 +99,7 @@ rs model verify
 - **Arch Linux:**
   ```bash
   sudo pacman -S --needed base-devel go sqlite cmake git curl python
-  git clone https://github.com/<YOUR_USER>/rs-assistant.git && cd rs-assistant
+  git clone https://github.com/poryarastegar813-boop/rs-assistant.git && cd rs-assistant
   make vet && make test-race && make build && make eval && make install
   # یا بسته بومی Arch: cd packaging/arch && makepkg -si
   export PATH="$HOME/.local/bin:$PATH"
