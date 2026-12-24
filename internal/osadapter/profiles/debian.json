@@ -8,9 +8,11 @@
     "pkg_install": {"bin": "apt-get", "args": ["install", "-y", "{{package}}"], "requires_root": true},
     "pkg_remove": {"bin": "apt-get", "args": ["remove", "-y", "{{package}}"], "requires_root": true},
     "pkg_search": {"bin": "apt-cache", "args": ["search", "{{package}}"], "requires_root": false},
-    "pkg_unused_list": {"bin": "apt-get", "args": ["-s", "autoremove"], "requires_root": false},
     "pkg_info": {"bin": "dpkg", "args": ["-s", "{{package}}"], "requires_root": false},
+    "pkg_updates_check": {"bin": "apt", "args": ["list", "--upgradable"], "requires_root": false},
+    "pkg_unused_list": {"bin": "apt-get", "args": ["-s", "autoremove"], "requires_root": false},
     "cache_clean": {"bin": "apt-get", "args": ["clean"], "requires_root": true},
+    "service_list": {"bin": "systemctl", "args": ["list-units", "--type=service", "--state=failed", "--no-pager"], "requires_root": false},
     "service_status": {"bin": "systemctl", "args": ["status", "--no-pager", "{{service}}"], "requires_root": false},
     "service_restart": {"bin": "systemctl", "args": ["restart", "{{service}}"], "requires_root": true}
   },

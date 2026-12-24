@@ -237,6 +237,20 @@ func ValidateSearchPattern(pat string) error {
 	return nil
 }
 
+var reSafeHost = regexp.MustCompile(`^[a-zA-Z0-9](?:[a-zA-Z0-9.-]{0,251}[a-zA-Z0-9])?$`)
+
+// ValidateHost allows strictly IPv4/domain hostnames without flags, spaces, or shell chars.
+func ValidateHost(host string) error {
+	host = strings.TrimSpace(host)
+	if host == "" || strings.HasPrefix(host, "-") || strings.Contains(host, "..") {
+		return fmt.Errorf("invalid host: %q", host)
+	}
+	if !reSafeHost.MatchString(host) {
+		return fmt.Errorf("invalid host characters: %q", host)
+	}
+	return nil
+}
+
 // CheckHardBlockArgv returns an error if any binary or argument violates non-negotiable policy.
 func CheckHardBlockArgv(bin string, args []string) error {
 	base := strings.ToLower(filepath.Base(bin))

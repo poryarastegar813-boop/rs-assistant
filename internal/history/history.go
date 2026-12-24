@@ -115,8 +115,10 @@ CREATE INDEX IF NOT EXISTS idx_audit_time ON audit_events(id DESC);
 CREATE INDEX IF NOT EXISTS idx_audit_plan ON audit_events(plan_id);
 CREATE INDEX IF NOT EXISTS idx_snapshots_plan ON snapshots(plan_id);
 `
-	_, err := s.db.Exec(schema)
-	return err
+	if _, err := s.db.Exec(schema); err != nil {
+		return err
+	}
+	return s.migrateConversations()
 }
 
 func computeHash(prevHash, ts, cat, actionID, planID, risk, status, summary, details string) string {

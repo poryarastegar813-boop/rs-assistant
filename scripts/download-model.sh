@@ -17,8 +17,12 @@ case "$CHOICE" in
     URL="https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_K_M.gguf"
     OUT="$MODEL_DIR/Qwen3.5-0.8B-Q4_K_M.gguf"
     ;;
+  qwen3.5-2b)
+    URL="https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_K_M.gguf"
+    OUT="$MODEL_DIR/Qwen3.5-2B-Q4_K_M.gguf"
+    ;;
   *)
-    echo "Unknown model preset: $CHOICE (choose: qwen3.5-0.8b | qwen3-0.6b | qwen2.5-0.5b)" >&2
+    echo "Unknown model preset: $CHOICE (choose: qwen3.5-0.8b | qwen3.5-2b | qwen3-0.6b | qwen2.5-0.5b)" >&2
     exit 1
     ;;
 esac

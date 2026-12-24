@@ -26,7 +26,6 @@ type IntentResult struct {
 }
 
 var (
-	// Common Persian/English software name aliases → canonical Arch/Debian package names.
 	pkgAliases = map[string]string{
 		"فایرفاکس":   "firefox",
 		"firefox":    "firefox",
@@ -74,31 +73,49 @@ var (
 		"nodejs":     "nodejs",
 	}
 
-	reMultiSpace = regexp.MustCompile(`\s+`)
-	reHWShort    = regexp.MustCompile(`(?i)\b(cpu|ram|specs|memory)\b`)
+	sortedPkgAliases = func() []string {
+		keys := make([]string, 0, len(pkgAliases))
+		for alias := range pkgAliases {
+			keys = append(keys, alias)
+		}
+		sort.Slice(keys, func(i, j int) bool {
+			li, lj := len([]rune(keys[i])), len([]rune(keys[j]))
+			if li != lj {
+				return li > lj
+			}
+			return keys[i] < keys[j]
+		})
+		return keys
+	}()
 
-	// File find extraction patterns.
-	reQuoteFile     = regexp.MustCompile(`["'«»]([^"'«»/\n]{1,120})["'«»]`)
-	reFileWithExt   = regexp.MustCompile(`(?i)\b([a-z0-9\p{L}_*-]+(?:\.[a-z0-9]{1,10})+)\b`)
-	reDriveHintEN   = regexp.MustCompile(`(?i)\b(?:drive|disk|partition)\s+([a-z])\b|\b([a-z]):\\?`)
-	reDriveHintFA   = regexp.MustCompile(`(?:درایو|پارتیشن|دیسک)\s*([a-zA-Z])\b`)
-	rePathInQuery   = regexp.MustCompile(`(?:^|\s)(/(?:home|tmp|mnt|media|var|opt)[a-zA-Z0-9_./-]*)`)
+	reMultiSpace  = regexp.MustCompile(`\s+`)
+	reHWShort     = regexp.MustCompile(`(?i)\b(cpu|ram|specs|memory)\b`)
+	reQuoteFile   = regexp.MustCompile(`["'«»]([^"'«»/\n]{1,120})["'«»]`)
+	reFileWithExt = regexp.MustCompile(`(?i)\b([a-z0-9\p{L}_*-]+(?:\.[a-z0-9]{1,10})+)\b`)
+	reDriveHintEN = regexp.MustCompile(`(?i)\b(?:drive|disk|partition)\s+([a-z])\b|\b([a-z]):\\?`)
+	reDriveHintFA = regexp.MustCompile(`(?:درایو|پارتیشن|دیسک)\s*([a-zA-Z])\b`)
+	rePathInQuery = regexp.MustCompile(`(?:^|\s)((?:~|/)(?:[a-zA-Z0-9_./-]*))`)
+	reHostExtract = regexp.MustCompile(`(?i)\b((?:\d{1,3}\.){3}\d{1,3}|[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z]{2,})+)\b`)
 
-	// Package extraction patterns.
 	rePkgENInstall = regexp.MustCompile(`(?i)\b(?:install|add|setup|get)\s+(?:the\s+)?(?:package|app|software|program)?\s*([a-zA-Z0-9@._+-]+)\b`)
 	rePkgENRemove  = regexp.MustCompile(`(?i)\b(?:remove|uninstall|delete|purge)\s+(?:the\s+)?(?:package|app|software|program)?\s*([a-zA-Z0-9@._+-]+)\b`)
-	rePkgFAExtract = regexp.MustCompile(`(?:نصب|حذف|پاک|آن‌اینستال|ان اینستال)\s+(?:کن|کردن|بسته|پکیج|نرم‌افزار|برنامه)?\s*([a-zA-Z0-9@._+-]+)?`)
-	rePkgFABefore  = regexp.MustCompile(`(?:بسته|پکیج|نرم‌افزار|نرم افزار|برنامه)?\s*([\p{L}a-zA-Z0-9@._+-]+)\s+(?:را|رو)?\s*(?:نصب|حذف|پاک|آن‌اینستال)`)
+	rePkgENSearch  = regexp.MustCompile(`(?i)\b(?:search|lookup|find)\s+(?:for\s+)?(?:the\s+)?(?:package|pkg|app)\s+([a-zA-Z0-9@._+-]+)\b`)
+	rePkgENInfo    = regexp.MustCompile(`(?i)\b(?:info|details|about|describe)\s+(?:for\s+|of\s+|about\s+)?(?:the\s+)?(?:package|pkg)\s+([a-zA-Z0-9@._+-]+)\b`)
+	rePkgFAExtract = regexp.MustCompile(`(?:نصب|حذف|پاک|آن‌اینستال|ان اینستال|جستجو|اطلاعات)\s+(?:کن|کردن|بسته|پکیج|نرم‌افزار|برنامه)?\s*([a-zA-Z0-9@._+-]+)?`)
+	rePkgFABefore  = regexp.MustCompile(`(?:بسته|پکیج|نرم‌افزار|نرم افزار|برنامه)?\s*([\p{L}a-zA-Z0-9@._+-]+)\s+(?:را|رو)?\s*(?:نصب|حذف|پاک|آن‌اینستال|جستجو)`)
 
-	// Service extraction.
-	reSvcEN = regexp.MustCompile(`(?i)\b(?:service|unit|daemon|systemctl)\s+(?:status\s+|restart\s+)?([a-zA-Z0-9@._:-]+)\b`)
+	reCreateFileEN = regexp.MustCompile(`(?i)\b(?:create|write|make)\s+(?:a\s+)?file\s+([^\s]+)\s+(?:with(?:\s+content|\s+text)?|:)\s*(.+)$`)
+	reCreateFileFA = regexp.MustCompile(`(?:فایل)\s+([^\s]+)\s+(?:را|رو)?\s*(?:بساز|بنویس|ایجاد کن)\s*(?:با\s*(?:متن|محتوای)?|:)\s*(.+)$`)
+
+	reSvcEN    = regexp.MustCompile(`(?i)\b(?:service|unit|daemon|systemctl)\s+(?:status\s+|restart\s+)?([a-zA-Z0-9@._:-]+)\b`)
 	reSvcENRev = regexp.MustCompile(`(?i)\b(?:status|check|restart|reload)\s+(?:the\s+)?([a-zA-Z0-9@._:-]+)\s+(?:service|unit|daemon)\b`)
-	reSvcFA = regexp.MustCompile(`(?:سرویس|دیمون)\s+([a-zA-Z0-9@._:-]+)`)
+	reSvcFA    = regexp.MustCompile(`(?:سرویس|دیمون)\s+([a-zA-Z0-9@._:-]+)`)
 
-	// Error analysis triggers.
 	reErrorCue = regexp.MustCompile(`(?i)(error:|traceback|fatal:|segmentation fault|failed to|permission denied|command not found|no space left|could not get lock|unable to lock|cannot open shared object|invalid or corrupted package|out of memory|oom-killer|خطای?\s*ترمینال|این\s*خطا|تحلیل\s*خطا|علت\s*خطا|ارور)`)
 
-	// Stop words that are never valid package names.
+	reHowToEN = regexp.MustCompile(`(?i)^\s*(how\s+(?:do|can|to)|what\s+(?:is|are)|why\s+(?:is|does|did|do)|explain|compare|tell\s+me\s+about|difference\s+between|when\s+should|can\s+you\s+explain|hi|hello|hey|who\s+are\s+you)\b`)
+	reHowToFA = regexp.MustCompile(`(چطور|چگونه|تفاوت|چیست|به\s*چه\s*معنی|یعنی\s*چی|توضیح\s*بده|معرفی\s*کن|راهنمایی\s*کن|بگو\s*چرا|چرا\s|سلام|خوبی|کی\s*هستی|چیکار\s*می‌تونی|چه\s*کارهایی|چه\s*تفاوتی)`)
+
 	pkgStopWords = map[string]bool{
 		"it": true, "this": true, "that": true, "something": true, "anything": true, "app": true,
 		"package": true, "software": true, "program": true, "please": true, "now": true, "me": true,
@@ -119,9 +136,9 @@ func Normalize(input string) string {
 	b.Grow(len(s))
 	for _, r := range s {
 		switch r {
-		case '\u064A', '\u0649': // Arabic Yeh / Alef Maksura → Persian Yeh
+		case '\u064A', '\u0649':
 			b.WriteRune('\u06CC')
-		case '\u0643': // Arabic Kaf → Persian Kaf
+		case '\u0643':
 			b.WriteRune('\u06A9')
 		case '\u06F0', '\u0660':
 			b.WriteRune('0')
@@ -172,11 +189,10 @@ func DetectLanguage(text string) string {
 	return "mixed"
 }
 
-// Classify executes the deterministic zero-LLM fast path.
+// Classify executes the deterministic zero-LLM fast path covering 25 real Linux actions + ai.chat routing.
 func Classify(rawInput string) IntentResult {
 	norm := Normalize(rawInput)
 	lower := strings.ToLower(norm)
-	// Collapse ZWNJ and spaces for Persian compound-word matching (e.g. "نرم‌افزار" == "نرم افزار").
 	flat := strings.ReplaceAll(strings.ReplaceAll(lower, "\u200c", ""), " ", "")
 	lang := DetectLanguage(norm)
 
@@ -196,19 +212,41 @@ func Classify(rawInput string) IntentResult {
 		return res
 	}
 
-	// 1. Terminal error analysis (high priority when error text/cues exist).
+	// 1. Natural file creation (must run before generic rules).
+	if m := reCreateFileEN.FindStringSubmatch(norm); len(m) == 3 {
+		res.ActionID = "file.backup_and_write"
+		res.Params["path"] = m[1]
+		res.Params["content"] = m[2]
+		res.Confidence = 0.90
+		return res
+	}
+	if m := reCreateFileFA.FindStringSubmatch(norm); len(m) == 3 {
+		res.ActionID = "file.backup_and_write"
+		res.Params["path"] = m[1]
+		res.Params["content"] = m[2]
+		res.Confidence = 0.90
+		return res
+	}
+
+	// 2. Terminal error analysis (high priority when error cues appear).
 	if reErrorCue.MatchString(lower) || containsAny(flat, "تحلیلخطا", "خطایترمینال", "analyzethiserror", "explainerror", "whatdoesthiserrormean") {
 		res.ActionID = "log.error.analyze"
 		res.Params["error_text"] = norm
 		res.Confidence = 0.90
-		// Complex multi-line logs benefit from optional LLM enrichment after KB match.
-		if len(norm) > 180 || strings.Count(norm, "\n") >= 2 {
-			res.NeedsLLM = true
-		}
+		// Always ask local LLM to enrich terminal error explanations when available.
+		res.NeedsLLM = true
 		return res
 	}
 
-	// 2. Unused / orphan package detection (must precede pkg.remove to avoid false match!).
+	// 3. Conversational / how-to / conceptual / greeting queries → route directly to local LLM ai.chat!
+	if reHowToEN.MatchString(lower) || reHowToFA.MatchString(norm) {
+		res.ActionID = "ai.chat"
+		res.Confidence = 0.85
+		res.NeedsLLM = true
+		return res
+	}
+
+	// 4. Unused / orphan package detection.
 	if containsAny(flat,
 		"نرمافزارهایغیرضروری", "نرمافزارهاییتیم", "بستههایغیرضروری", "بستههاییتیم",
 		"پکیجهایغیرضروری", "پکیجهاییتیم", "برنامههایغیرضروری", "برنامههاییتیم",
@@ -219,7 +257,87 @@ func Classify(rawInput string) IntentResult {
 		return res
 	}
 
-	// 3. Wi-Fi / Network diagnostics.
+	// 5. Check available package updates.
+	if containsAny(flat, "آپدیتجدید", "به‌روزرسانی", "بروزرسانی", "اپدیت", "checkupdate", "availableupdate", "pendingupdate", "upgradable") {
+		res.ActionID = "pkg.updates.check"
+		res.Confidence = 0.91
+		return res
+	}
+
+	// 6. Package search & info (distinct from pkg.install / file.find).
+	if m := rePkgENSearch.FindStringSubmatch(norm); len(m) > 1 {
+		res.ActionID = "pkg.search"
+		res.Params["package"] = m[1]
+		res.Confidence = 0.92
+		return res
+	}
+	if m := rePkgENInfo.FindStringSubmatch(norm); len(m) > 1 {
+		res.ActionID = "pkg.info"
+		res.Params["package"] = m[1]
+		res.Confidence = 0.92
+		return res
+	}
+	if containsAny(flat, "پکیج", "بسته") && containsAny(flat, "جستجو", "سرچ", "بگرد") && !containsAny(flat, "فایل") {
+		pkg := extractPackage(norm, flat, false)
+		if pkg != "" {
+			res.ActionID = "pkg.search"
+			res.Params["package"] = pkg
+			res.Confidence = 0.90
+			return res
+		}
+	}
+	if containsAny(flat, "اطلاعاتبسته", "اطلاعاتپکیج", "جزئیاتبسته", "جزئیاتپکیج") {
+		pkg := extractPackage(norm, flat, false)
+		if pkg != "" {
+			res.ActionID = "pkg.info"
+			res.Params["package"] = pkg
+			res.Confidence = 0.90
+			return res
+		}
+	}
+
+	// 7. Top running processes (avoid hijacking "install htop" / "remove htop").
+	if (containsAny(flat, "پروسس", "فرایندهایپرمصرف", "پرمصرف", "برنامههایفعال", "مصرفرمفرایند", "topprocess", "runningprocess", "usingmyram", "usingcpu", "psaux", "taskmanager") ||
+		(strings.Contains(flat, "htop") && !containsAny(flat, "نصب", "حذف", "install", "remove", "uninstall", "search", "جستجو"))) {
+		res.ActionID = "process.top"
+		res.Confidence = 0.93
+		return res
+	}
+
+	// 8. Battery & thermal sensors.
+	if containsAny(flat, "باتری", "باطری", "شارژ", "دمای", "حسگردما", "داغشده", "battery", "temperature", "thermal", "overheat", "cpuloadtemp") {
+		res.ActionID = "sys.power.info"
+		res.Confidence = 0.92
+		return res
+	}
+
+	// 9. Recent system error logs.
+	if containsAny(flat, "لاگخطا", "لاگهایخطا", "گزارشخطا", "لاگسیستم", "journalctl", "systemlog", "errorlog", "booterror", "recentlog") {
+		res.ActionID = "sys.logs.errors"
+		res.Confidence = 0.92
+		return res
+	}
+
+	// 10. Open / listening ports.
+	if containsAny(flat, "پورتهایباز", "پورتباز", "پورتها", "openport", "listeningport", "listeningsocket", "netstat") {
+		res.ActionID = "net.ports"
+		res.Confidence = 0.93
+		return res
+	}
+
+	// 11. Bounded ping check.
+	if containsAny(flat, "پینگ", "ping ") || strings.HasPrefix(lower, "ping") {
+		res.ActionID = "net.ping"
+		if m := reHostExtract.FindStringSubmatch(norm); len(m) > 1 {
+			res.Params["host"] = m[1]
+		} else {
+			res.Params["host"] = "1.1.1.1"
+		}
+		res.Confidence = 0.92
+		return res
+	}
+
+	// 12. Wi-Fi / Network diagnostics.
 	if containsAny(flat,
 		"وایفا", "وایفای", "wi-fi", "wifi", "wlan", "wireless",
 		"مشکلاتاتصال", "اینترنتقطع", "مشکلشبکه", "عیبیابیشبکه",
@@ -230,7 +348,7 @@ func Classify(rawInput string) IntentResult {
 		return res
 	}
 
-	// 4. Disk usage inspection.
+	// 13. Disk usage inspection.
 	if containsAny(flat,
 		"فضایاشغال", "فضایخالی", "فضایآزاد", "حجممصرفی", "فضایدیسک", "دیسکپر",
 		"diskusage", "diskspace", "freespace", "storageusage", "howmuchspace",
@@ -244,7 +362,7 @@ func Classify(rawInput string) IntentResult {
 		return res
 	}
 
-	// 5. Hardware information.
+	// 14. Hardware information.
 	if containsAny(flat,
 		"اطلاعاتسختافزار", "مشخصاتسختافزار", "سختافزارسیستم", "مشخصاتسیستم",
 		"مشخصاتپردازنده", "میزانرم", "مقداررم", "حافظهرم",
@@ -256,7 +374,7 @@ func Classify(rawInput string) IntentResult {
 		return res
 	}
 
-	// 6. OS / Distribution / Environment info.
+	// 15. OS / Distribution / Environment info.
 	if containsAny(flat,
 		"توزیعلینوکس", "نسخهسیستمعامل", "اطلاعاتسیستمعامل", "مدلسیستمعامل",
 		"osinfo", "linuxdistro", "whatdistro", "whichdistro", "osversion",
@@ -266,7 +384,57 @@ func Classify(rawInput string) IntentResult {
 		return res
 	}
 
-	// 7. File search (handles Windows drive hint like "درایو D" / "drive D").
+	// 16. Directory listing.
+	if containsAny(flat, "محتوایپوشه", "فایلهایپوشه", "لیستپوشه", "listfiles", "listdir", "showfilesin") ||
+		strings.HasPrefix(lower, "ls ") || lower == "ls" {
+		res.ActionID = "dir.list"
+		if m := rePathInQuery.FindStringSubmatch(norm); len(m) > 1 {
+			res.Params["path"] = m[1]
+		}
+		res.Confidence = 0.90
+		return res
+	}
+
+	// 17. Read a text file safely.
+	if (containsAny(flat, "فایل", "file") && containsAny(flat, "بخوان", "بخون", "محتوای", "read ", "open ", "show ")) ||
+		strings.HasPrefix(lower, "cat ") || strings.HasPrefix(lower, "read ") {
+		res.ActionID = "file.read"
+		if m := rePathInQuery.FindStringSubmatch(norm); len(m) > 1 {
+			res.Params["path"] = m[1]
+		} else if m := reQuoteFile.FindStringSubmatch(norm); len(m) > 1 {
+			res.Params["path"] = m[1]
+		} else if m := reFileWithExt.FindStringSubmatch(norm); len(m) > 1 {
+			res.Params["path"] = m[1]
+		}
+		if res.Params["path"] != "" {
+			res.Confidence = 0.90
+			return res
+		}
+	}
+
+	// 18. Delete a single user file (backed up + High-risk typed confirmation!).
+	if containsAny(flat, "حذففایل", "پاککردنفایل", "deletefile", "removefile") {
+		res.ActionID = "file.delete"
+		if m := rePathInQuery.FindStringSubmatch(norm); len(m) > 1 {
+			res.Params["path"] = m[1]
+		} else if m := reQuoteFile.FindStringSubmatch(norm); len(m) > 1 {
+			res.Params["path"] = m[1]
+		} else if m := reFileWithExt.FindStringSubmatch(norm); len(m) > 1 {
+			res.Params["path"] = m[1]
+		}
+		if res.Params["path"] == "" {
+			res.Ambiguous = true
+			res.NeedsLLM = true
+			res.Confidence = 0.40
+			res.AmbiguityReasonEN = "Which file path should I delete?"
+			res.AmbiguityReasonFA = "نام یا مسیر فایل برای حذف مشخص نشده است."
+			return res
+		}
+		res.Confidence = 0.91
+		return res
+	}
+
+	// 19. File search (handles Windows drive hint like "درایو D" / "drive D").
 	if (containsAny(flat, "پیداکن", "جستجو", "دنبالفایل", "فایلراپیدا") ||
 		containsAny(lower, "find ", "search for", "locate ", "where is")) &&
 		!containsAny(flat, "سرویس", "service") {
@@ -300,7 +468,7 @@ func Classify(rawInput string) IntentResult {
 		return res
 	}
 
-	// 8. Package installation (EN + FA).
+	// 20. Package installation (EN + FA).
 	if containsAny(flat, "نصبکن", "نصبکردن", "نصببشه", "نصب") ||
 		strings.HasPrefix(lower, "install ") ||
 		containsAny(lower, "install the ", "install package", "please install", "can you install", "could you please install", "setup package") {
@@ -319,7 +487,7 @@ func Classify(rawInput string) IntentResult {
 		return res
 	}
 
-	// 9. Package removal (EN + FA) — distinct from file deletion.
+	// 21. Package removal (EN + FA).
 	if containsAny(flat, "حذفبسته", "حذفپکیج", "حذفنرمافزار", "حذفبرنامه", "آنینستال", "انینستال", "پاککردنبسته", "پاککردنبرنامه") ||
 		containsAny(lower, "uninstall ", "remove package", "purge package", "remove the package") ||
 		(strings.HasPrefix(lower, "remove ") && !containsAny(lower, "file ", "folder ", "directory ", "/")) {
@@ -338,7 +506,12 @@ func Classify(rawInput string) IntentResult {
 		return res
 	}
 
-	// 10. Service status / restart.
+	// 22. Failed services list vs specific service status/restart.
+	if containsAny(flat, "سرویسهایخراب", "سرویسهایمتوقف", "failedservice", "failedunit") {
+		res.ActionID = "service.list"
+		res.Confidence = 0.92
+		return res
+	}
 	if containsAny(flat, "سرویس", "service", "daemon", "systemctl", "unit") {
 		svc := extractService(norm)
 		if containsAny(flat, "ریستارت", "راهاندازیمجدد", "restart", "reload") {
@@ -359,30 +532,16 @@ func Classify(rawInput string) IntentResult {
 		return res
 	}
 
-	// Fallback: low confidence → defer to lazy local LLM!
+	// Fallback: low confidence → hand over to the REAL local LLM (which can route to an action OR answer via ai.chat)!
 	res.Engine = "none"
-	res.Confidence = 0.25
+	res.ActionID = "ai.chat"
+	res.Confidence = 0.30
 	res.NeedsLLM = true
 	res.Ambiguous = true
-	res.AmbiguityReasonEN = "Request could not be matched confidently by the fast-path; local LLM analysis recommended."
-	res.AmbiguityReasonFA = "درخواست با مسیر سریع با اطمینان کافی تطبیق نیافت؛ بررسی با مدل محلی پیشنهاد می‌شود."
+	res.AmbiguityReasonEN = "Request needs local LLM understanding."
+	res.AmbiguityReasonFA = "درخواست نیازمند درک هوش مصنوعی محلی است."
 	return res
 }
-
-var sortedPkgAliases = func() []string {
-	keys := make([]string, 0, len(pkgAliases))
-	for alias := range pkgAliases {
-		keys = append(keys, alias)
-	}
-	sort.Slice(keys, func(i, j int) bool {
-		li, lj := len([]rune(keys[i])), len([]rune(keys[j]))
-		if li != lj {
-			return li > lj
-		}
-		return keys[i] < keys[j]
-	})
-	return keys
-}()
 
 func extractPackage(norm, flat string, isInstall bool) string {
 	lower := strings.ToLower(norm)
@@ -390,7 +549,6 @@ func extractPackage(norm, flat string, isInstall bool) string {
 		canonical := pkgAliases[alias]
 		aliasFlat := strings.ReplaceAll(strings.ToLower(alias), "\u200c", "")
 		if len([]rune(aliasFlat)) <= 2 {
-			// Require word boundary for very short aliases (e.g., "rg").
 			re := regexp.MustCompile(`(?i)\b` + regexp.QuoteMeta(alias) + `\b`)
 			if re.MatchString(norm) {
 				return canonical

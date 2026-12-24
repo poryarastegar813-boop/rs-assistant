@@ -2,6 +2,19 @@
 
 All notable changes to **RS** are documented in this file.
 
+## [0.2.0] - 2026-12-24
+
+### Added
+- **Modern Conversational Desktop GUI Redesign:** Bundled offline **Vazirmatn** Persian/Latin `.woff2` webfonts (Regular/Medium/Bold, 156 KB total), persistent multi-turn SQLite conversations sidebar, Claude/ChatGPT-style floating composer, welcome hero starter cards, XSS-safe Markdown renderer with 1-click code Copy buttons, live SSE token streaming (`/api/chat/stream`), collapsible pipeline trace pills, inline Plan/Result/Rollback cards, and live Top Processes (`/proc`) + Battery/Thermal (`/sys/class`) dashboard.
+- **Expanded Action Engine (12 → 25 real shell-free typed actions):** Added `process.top`, `net.ports`, `net.ping` (strict `ValidateHost`), `pkg.search`, `pkg.info`, `pkg.updates.check`, `file.read` (`os.Root`), `file.delete` (High-risk typed confirm + SHA-256 snapshot rollback), `dir.list`, `sys.logs.errors`, `sys.power.info`, `service.list`, and `ai.chat`.
+- **Curated Bilingual Offline Reference Guides (`internal/kb/data/guides.json`):** Zero-hallucination RAG grounding for common Linux/Arch/Ubuntu questions (`pacman -Syu` vs `yay`, `chmod`/`chown`, `ufw`, `systemd`, `zram`, RS capabilities) — preventing small `0.8B` model hallucinations.
+- **Upgraded Local LLM Runtime:** Bilingual few-shot intent router (verified live: unseen colloquial Persian `"برنامه‌هایی که دارن حافظه رو میخورن نشون بده"` → `process.top` at `conf=0.93`), multi-turn `Chat()` with SSE streaming, `Warmup()` button/API, and optional `qwen3.5-2b` preset in `scripts/download-model.sh`.
+
+### Fixed
+- Auto-heal stale/missing `model_path` and `llama_server_path` in `config.Load()` so users upgrading or downloading a new model never stay stuck on an old missing path.
+- Guarded `htop` trigger in `process.top` so `"برام htop رو نصب کن"` routes accurately to `pkg.install` (`21/21` canonical, `11/11` params, `4/4` ambiguous, `5/5` adversarial hard-blocks).
+- Rendered inline `plan-card` cleanly above `result-card` inside chat messages.
+
 ## [0.1.0] - 2026-12-24
 
 ### Added

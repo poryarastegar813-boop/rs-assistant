@@ -109,6 +109,12 @@ func runAsk(ctx context.Context, engine *core.Engine, args []string) {
 	if resp.Plan.Ambiguous {
 		os.Exit(5)
 	}
+	if resp.Plan.ActionID == "ai.chat" {
+		if resp.AssistantReply != "" {
+			fmt.Println("\n" + resp.AssistantReply)
+		}
+		return
+	}
 	if resp.AutoResult != nil {
 		printResult(*resp.AutoResult)
 		if !resp.AutoResult.Success {

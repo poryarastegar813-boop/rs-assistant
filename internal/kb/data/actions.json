@@ -22,6 +22,39 @@
     "rollback_fa": "امکان نصب مجدد با `pkg.install` وجود دارد."
   },
   {
+    "id": "pkg.search",
+    "category": "packages",
+    "risk": "read_only",
+    "title_en": "Search Packages",
+    "title_fa": "جستجوی بسته در مخازن",
+    "description_en": "Search distribution repositories for a validated package keyword.",
+    "description_fa": "جستجوی بسته‌های نرم‌افزاری در مخازن توزیع لینوکس.",
+    "rollback_en": "Read-only query; no state changes.",
+    "rollback_fa": "فقط‌خواندنی؛ بدون تغییر در سیستم."
+  },
+  {
+    "id": "pkg.info",
+    "category": "packages",
+    "risk": "read_only",
+    "title_en": "Package Details",
+    "title_fa": "جزئیات بسته نرم‌افزاری",
+    "description_en": "Display metadata, version, size, and dependencies of an installed package.",
+    "description_fa": "نمایش نسخه، حجم، وابستگی‌ها و توضیحات یک بسته نصب‌شده.",
+    "rollback_en": "Read-only query; no state changes.",
+    "rollback_fa": "فقط‌خواندنی؛ بدون تغییر در سیستم."
+  },
+  {
+    "id": "pkg.updates.check",
+    "category": "packages",
+    "risk": "read_only",
+    "title_en": "Check Available Updates",
+    "title_fa": "بررسی به‌روزرسانی‌های موجود",
+    "description_en": "Check which packages have pending updates without modifying the system.",
+    "description_fa": "بررسی بسته‌های دارای نسخه جدید بدون تغییر در سیستم.",
+    "rollback_en": "Read-only query; no state changes.",
+    "rollback_fa": "فقط‌خواندنی؛ بدون تغییر در سیستم."
+  },
+  {
     "id": "pkg.unused.detect",
     "category": "packages",
     "risk": "read_only",
@@ -38,8 +71,52 @@
     "risk": "read_only",
     "title_en": "Find Files Safely",
     "title_fa": "جستجوی امن فایل",
-    "description_en": "Search files inside allowed roots using RS traversal-safe Go walker (zero shell, symlink bounded).",
+    "description_en": "Search files inside allowed roots using RS traversal-safe walker (zero shell, symlink bounded).",
     "description_fa": "جستجوی فایل در مسیرهای مجاز با موتور ایمن RS (بدون Shell و مقاوم در برابر Path Traversal).",
+    "rollback_en": "Read-only inspection; no state changes.",
+    "rollback_fa": "فقط‌خواندنی؛ بدون تغییر در سیستم."
+  },
+  {
+    "id": "file.read",
+    "category": "files",
+    "risk": "read_only",
+    "title_en": "Read Text File Safely",
+    "title_fa": "خواندن امن فایل متنی",
+    "description_en": "Read a bounded text file inside allowed roots via Go os.Root with automatic secret redaction.",
+    "description_fa": "خواندن امن محتوای فایل متنی در مسیرهای مجاز با os.Root و پنهان‌سازی خودکار اسرار.",
+    "rollback_en": "Read-only inspection; no state changes.",
+    "rollback_fa": "فقط‌خواندنی؛ بدون تغییر در سیستم."
+  },
+  {
+    "id": "file.backup_and_write",
+    "category": "files",
+    "risk": "low",
+    "title_en": "Create / Edit File with Snapshot",
+    "title_fa": "ساخت یا ویرایش ایمن فایل با پشتیبان‌گیری",
+    "description_en": "Creates a SHA-256 verified rollback snapshot before writing inside an allowed user root.",
+    "description_fa": "پیش از نوشتن یا ساخت فایل در مسیر مجاز کاربر، یک نسخه پشتیبان تأییدشده ذخیره می‌کند.",
+    "rollback_en": "One-click rollback restores the exact original file bytes from snapshot.",
+    "rollback_fa": "بازگردانی تک‌کلیک فایل اصلی از نسخه پشتیبان."
+  },
+  {
+    "id": "file.delete",
+    "category": "files",
+    "risk": "high",
+    "title_en": "Delete User File (Backed Up)",
+    "title_fa": "حذف فایل کاربر (همراه با نسخه پشتیبان)",
+    "description_en": "Remove a single regular file inside allowed roots after High-risk typed confirmation and SHA-256 snapshot.",
+    "description_fa": "حذف یک فایل عادی در مسیر مجاز کاربر پس از تأیید متنی صریح و تهیه نسخه پشتیبان بازیابی.",
+    "rollback_en": "One-click rollback restores the deleted file from snapshot.",
+    "rollback_fa": "بازگردانی تک‌کلیک فایل حذف‌شده از نسخه پشتیبان."
+  },
+  {
+    "id": "dir.list",
+    "category": "files",
+    "risk": "read_only",
+    "title_en": "List Directory Contents",
+    "title_fa": "نمایش محتوای پوشه",
+    "description_en": "List files and directories inside an allowed path with sizes, permissions, and timestamps.",
+    "description_fa": "نمایش فایل‌ها و پوشه‌های یک مسیر مجاز همراه با حجم، مجوزها و زمان تغییر.",
     "rollback_en": "Read-only inspection; no state changes.",
     "rollback_fa": "فقط‌خواندنی؛ بدون تغییر در سیستم."
   },
@@ -49,8 +126,19 @@
     "risk": "read_only",
     "title_en": "Inspect Disk Usage",
     "title_fa": "بررسی فضای اشغال‌شده دیسک",
-    "description_en": "Inspect mounted filesystems, free space, utilization percentage, and top subdirectories inside allowed roots.",
+    "description_en": "Inspect mounted filesystems, free space, utilization percentage, and largest entries inside allowed roots.",
     "description_fa": "بررسی پارتیشن‌های متصل، فضای آزاد، درصد مصرف و بزرگ‌ترین پوشه‌های مسیر مجاز.",
+    "rollback_en": "Read-only inspection; no state changes.",
+    "rollback_fa": "فقط‌خواندنی؛ بدون تغییر در سیستم."
+  },
+  {
+    "id": "process.top",
+    "category": "system",
+    "risk": "read_only",
+    "title_en": "Top Running Processes",
+    "title_fa": "فرایندهای پرمصرف سیستم",
+    "description_en": "Read live top processes ranked by resident RAM usage directly from /proc (no shell).",
+    "description_fa": "نمایش فرایندهای پرمصرف حافظه رم و پردازنده به‌صورت زنده از /proc.",
     "rollback_en": "Read-only inspection; no state changes.",
     "rollback_fa": "فقط‌خواندنی؛ بدون تغییر در سیستم."
   },
@@ -60,10 +148,32 @@
     "risk": "read_only",
     "title_en": "Diagnose Wi-Fi & Network",
     "title_fa": "بررسی و عیب‌یابی وای‌فای و شبکه",
-    "description_en": "Inspect interfaces, rfkill blocks, routes, DNS config, and NetworkManager status (read-only).",
-    "description_fa": "بررسی کارت‌های شبکه، وضعیت rfkill، مسیرها، DNS و وضعیت NetworkManager به‌صورت فقط‌خواندنی.",
+    "description_en": "Inspect interfaces, rfkill blocks, routes, DNS config, and NetworkManager status.",
+    "description_fa": "بررسی کارت‌های شبکه، وضعیت rfkill، مسیرها، DNS و وضعیت NetworkManager.",
     "rollback_en": "Read-only inspection; no state changes.",
     "rollback_fa": "فقط‌خواندنی؛ بدون تغییر در سیستم."
+  },
+  {
+    "id": "net.ports",
+    "category": "network",
+    "risk": "read_only",
+    "title_en": "Listening Network Ports",
+    "title_fa": "پورت‌های باز شبکه",
+    "description_en": "List open listening TCP/UDP sockets using `ss -tuln`.",
+    "description_fa": "نمایش پورت‌های باز و در حال گوش‌دادن TCP/UDP با `ss -tuln`.",
+    "rollback_en": "Read-only inspection; no state changes.",
+    "rollback_fa": "فقط‌خواندنی؛ بدون تغییر در سیستم."
+  },
+  {
+    "id": "net.ping",
+    "category": "network",
+    "risk": "read_only",
+    "title_en": "Ping Host (Bounded)",
+    "title_fa": "تست اتصال شبکه (Ping)",
+    "description_en": "Send 3 bounded ICMP echo requests to a strictly validated hostname or IP address.",
+    "description_fa": "ارسال ۳ بسته پینگ محدود به یک هاست یا آی‌پی اعتبارسنجی‌شده.",
+    "rollback_en": "Read-only network test; no state changes.",
+    "rollback_fa": "تست شبکه فقط‌خواندنی؛ بدون تغییر در سیستم."
   },
   {
     "id": "sys.hardware.info",
@@ -82,8 +192,41 @@
     "risk": "read_only",
     "title_en": "OS & Environment Information",
     "title_fa": "اطلاعات سیستم‌عامل و محیط اجرا",
-    "description_en": "Display detected distro, kernel, architecture, package manager, init system, display server, and active distro adapter.",
+    "description_en": "Display detected distro, kernel, architecture, package manager, init system, display server, and active adapter.",
     "description_fa": "نمایش توزیع لینوکس، هسته، معماری، مدیر بسته، سرور نمایش و آداپتور فعال توزیع.",
+    "rollback_en": "Read-only inspection; no state changes.",
+    "rollback_fa": "فقط‌خواندنی؛ بدون تغییر در سیستم."
+  },
+  {
+    "id": "sys.logs.errors",
+    "category": "diagnostics",
+    "risk": "read_only",
+    "title_en": "Recent System Error Logs",
+    "title_fa": "لاگ خطاهای اخیر سیستم",
+    "description_en": "Read the latest high-severity journalctl error entries from the current boot (redacted).",
+    "description_fa": "نمایش جدیدترین خطاهای مهم سیستم از journalctl (همراه با پنهان‌سازی اسرار).",
+    "rollback_en": "Read-only inspection; no state changes.",
+    "rollback_fa": "فقط‌خواندنی؛ بدون تغییر در سیستم."
+  },
+  {
+    "id": "sys.power.info",
+    "category": "system",
+    "risk": "read_only",
+    "title_en": "Battery & Thermal Status",
+    "title_fa": "وضعیت باتری و دما",
+    "description_en": "Read battery capacity, AC status, and thermal zone temperatures directly from /sys/class.",
+    "description_fa": "نمایش درصد و وضعیت باتری و دمای حسگرهای سیستم از /sys/class.",
+    "rollback_en": "Read-only inspection; no state changes.",
+    "rollback_fa": "فقط‌خواندنی؛ بدون تغییر در سیستم."
+  },
+  {
+    "id": "service.list",
+    "category": "services",
+    "risk": "read_only",
+    "title_en": "List Failed Systemd Services",
+    "title_fa": "فهرست سرویس‌های دارای خطا",
+    "description_en": "List systemd services currently in failed state.",
+    "description_fa": "نمایش سرویس‌های systemd که با خطا متوقف شده‌اند.",
     "rollback_en": "Read-only inspection; no state changes.",
     "rollback_fa": "فقط‌خواندنی؛ بدون تغییر در سیستم."
   },
@@ -115,20 +258,20 @@
     "risk": "read_only",
     "title_en": "Analyze Terminal Error",
     "title_fa": "تحلیل خطای ترمینال",
-    "description_en": "Sanitize secrets/injections, match against RS offline error knowledge base, and optionally consult the local LLM.",
-    "description_fa": "پاک‌سازی اطلاعات حساس و تزریق دستور، تطبیق با پایگاه دانش آفلاین خطاها و در صورت نیاز تحلیل با مدل محلی.",
+    "description_en": "Sanitize secrets/injections, match against RS offline error KB, and enrich with local LLM reasoning.",
+    "description_fa": "پاک‌سازی اسرار و تزریق دستور، تطبیق با پایگاه دانش آفلاین خطاها و تحلیل با مدل محلی.",
     "rollback_en": "Read-only analysis; no state changes.",
     "rollback_fa": "تحلیل فقط‌خواندنی؛ بدون تغییر در سیستم."
   },
   {
-    "id": "file.backup_and_write",
-    "category": "files",
-    "risk": "low",
-    "title_en": "Safe File Write with Snapshot",
-    "title_fa": "ویرایش ایمن فایل با پشتیبان‌گیری",
-    "description_en": "Creates a SHA-256 verified rollback snapshot before writing inside an allowed user root.",
-    "description_fa": "پیش از نوشتن فایل در مسیر مجاز کاربر، یک نسخه پشتیبان تأییدشده با SHA-256 ذخیره می‌کند.",
-    "rollback_en": "One-click rollback restores the exact original file bytes from snapshot.",
-    "rollback_fa": "بازگردانی تک‌کلیک فایل اصلی از نسخه پشتیبان."
+    "id": "ai.chat",
+    "category": "assistant",
+    "risk": "read_only",
+    "title_en": "Local AI Conversational Answer",
+    "title_fa": "پاسخ هوشمند گفت‌وگومحور محلی",
+    "description_en": "Answer open-ended, how-to, conceptual, or multi-turn Linux questions using the offline local LLM grounded in OS context and KB.",
+    "description_fa": "پاسخ‌گویی به سوالات آزاد، آموزشی و چندمرحله‌ای لینوکس با مدل هوش مصنوعی آفلاین محلی و پایگاه دانش.",
+    "rollback_en": "Read-only conversation; never mutates system state.",
+    "rollback_fa": "گفت‌وگوی فقط‌خواندنی؛ هیچ تغییری روی سیستم اعمال نمی‌شود."
   }
 ]

@@ -19,7 +19,7 @@ import (
 	"github.com/rs-assistant/rs/internal/core"
 )
 
-//go:embed web/*
+//go:embed all:web
 var webAssets embed.FS
 
 // Server serves the embedded RTL/LTR RS Desktop GUI strictly on loopback with CSPRNG token auth.
@@ -63,7 +63,6 @@ func (s *Server) Start(ctx context.Context, port int) (string, error) {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/" {
-			// Accept bootstrap token via query param once and store in SameSite=Strict HttpOnly cookie.
 			qTok := r.URL.Query().Get("token")
 			if subtle.ConstantTimeCompare([]byte(qTok), []byte(s.token)) == 1 {
 				http.SetCookie(w, &http.Cookie{
@@ -76,21 +75,26 @@ func (s *Server) Start(ctx context.Context, port int) (string, error) {
 				http.Redirect(w, r, "/", http.StatusSeeOther)
 				return
 			}
-			// Inject token meta? No — serve cleanly using cookie auth so scripts stay 100% static CSP.
 		}
 		fileSrv.ServeHTTP(w, r)
 	})
 
-	// API routes (all require valid CSPRNG session token via Cookie or X-RS-Token header).
+	// Core API routes (all require valid CSPRNG token).
 	mux.HandleFunc("/api/status", s.auth(s.handleStatus))
+	mux.HandleFunc("/api/processes", s.auth(s.handleProcesses))
+	mux.HandleFunc("/api/power", s.auth(s.handlePower))
 	mux.HandleFunc("/api/analyze", s.auth(s.handleAnalyze))
+	mux.HandleFunc("/api/chat/stream", s.auth(s.handleChatStream))
 	mux.HandleFunc("/api/execute", s.auth(s.handleExecute))
+	mux.HandleFunc("/api/conversations", s.auth(s.handleConversations))
+	mux.HandleFunc("/api/conversations/", s.auth(s.handleConversationByID))
 	mux.HandleFunc("/api/history", s.auth(s.handleHistory))
 	mux.HandleFunc("/api/snapshots", s.auth(s.handleSnapshots))
 	mux.HandleFunc("/api/rollback", s.auth(s.handleRollback))
 	mux.HandleFunc("/api/audit/verify", s.auth(s.handleVerifyAudit))
 	mux.HandleFunc("/api/kb", s.auth(s.handleKB))
 	mux.HandleFunc("/api/settings", s.auth(s.handleSettings))
+	mux.HandleFunc("/api/llm/warmup", s.auth(s.handleWarmupLLM))
 	mux.HandleFunc("/api/llm/unload", s.auth(s.handleUnloadLLM))
 	mux.HandleFunc("/api/security/reset-lock", s.auth(s.handleResetLock))
 
@@ -98,7 +102,7 @@ func (s *Server) Start(ctx context.Context, port int) (string, error) {
 		Handler:           s.securityMiddleware(mux),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
-		WriteTimeout:      90 * time.Second,
+		WriteTimeout:      180 * time.Second, // Allow long local CPU token streams
 		IdleTimeout:       60 * time.Second,
 	}
 
@@ -121,7 +125,7 @@ func (s *Server) BootstrapURL() string {
 	return fmt.Sprintf("http://%s/?token=%s", s.addr, s.token)
 }
 
-// Token returns the session bearer token (used by automated tests and CLI launcher).
+// Token returns the session bearer token.
 func (s *Server) Token() string { return s.token }
 
 // Addr returns the bound loopback host:port.
@@ -129,24 +133,24 @@ func (s *Server) Addr() string { return s.addr }
 
 func (s *Server) securityMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Prevent DNS rebinding: only accept loopback Host matching our exact listener.
 		host := r.Host
 		if host != s.addr && !strings.HasPrefix(host, "127.0.0.1:") {
 			http.Error(w, "Forbidden host", http.StatusForbidden)
 			return
 		}
-		// Prevent CSRF from external browser tabs.
 		if origin := r.Header.Get("Origin"); origin != "" {
 			if origin != "http://"+s.addr {
 				http.Error(w, "Forbidden origin", http.StatusForbidden)
 				return
 			}
 		}
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("X-Frame-Options", "DENY")
 		w.Header().Set("Referrer-Policy", "no-referrer")
-		w.Header().Set("Cache-Control", "no-store")
+		if !strings.HasPrefix(r.URL.Path, "/fonts/") {
+			w.Header().Set("Cache-Control", "no-store")
+		}
 		next.ServeHTTP(w, r)
 	})
 }
@@ -171,21 +175,122 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, s.engine.Status())
 }
 
+func (s *Server) handleProcesses(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]any{"processes": s.engine.TopProcesses(20)})
+}
+
+func (s *Server) handlePower(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, s.engine.PowerThermal())
+}
+
 func (s *Server) handleAnalyze(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "POST required"})
 		return
 	}
 	var req struct {
-		Text    string `json:"text"`
-		AutoRun bool   `json:"auto_run"`
+		ConversationID string `json:"conversation_id"`
+		Text           string `json:"text"`
+		AutoRun        bool   `json:"auto_run"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64*1024)).Decode(&req); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
 	}
-	resp := s.engine.Analyze(r.Context(), req.Text, req.AutoRun)
+	resp := s.engine.AnalyzeStream(r.Context(), req.ConversationID, req.Text, req.AutoRun, nil)
 	writeJSON(w, http.StatusOK, resp)
+}
+
+func (s *Server) handleChatStream(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "POST required"})
+		return
+	}
+	var req struct {
+		ConversationID string `json:"conversation_id"`
+		Text           string `json:"text"`
+		AutoRun        bool   `json:"auto_run"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64*1024)).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+
+	flusher, ok := w.(http.Flusher)
+	if !ok {
+		resp := s.engine.AnalyzeStream(r.Context(), req.ConversationID, req.Text, req.AutoRun, nil)
+		writeJSON(w, http.StatusOK, resp)
+		return
+	}
+	w.Header().Set("Content-Type", "text/event-stream; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-cache")
+	w.Header().Set("Connection", "keep-alive")
+	w.WriteHeader(http.StatusOK)
+	flusher.Flush()
+
+	send := func(ev core.StreamEvent) {
+		b, err := json.Marshal(ev)
+		if err != nil {
+			return
+		}
+		_, _ = fmt.Fprintf(w, "data: %s\n\n", b)
+		flusher.Flush()
+	}
+
+	s.engine.AnalyzeStream(r.Context(), req.ConversationID, req.Text, req.AutoRun, send)
+}
+
+func (s *Server) handleConversations(w http.ResponseWriter, r *http.Request) {
+	switch r.Method {
+	case http.MethodGet:
+		list, err := s.engine.ListConversations(40)
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"conversations": list})
+	case http.MethodPost:
+		var req struct {
+			Title string `json:"title"`
+		}
+		_ = json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&req)
+		conv, err := s.engine.CreateConversation(req.Title)
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, conv)
+	default:
+		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "GET/POST only"})
+	}
+}
+
+func (s *Server) handleConversationByID(w http.ResponseWriter, r *http.Request) {
+	rest := strings.TrimPrefix(r.URL.Path, "/api/conversations/")
+	parts := strings.Split(strings.Trim(rest, "/"), "/")
+	if len(parts) == 0 || parts[0] == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "missing conversation id"})
+		return
+	}
+	id := parts[0]
+	if r.Method == http.MethodDelete && len(parts) == 1 {
+		if err := s.engine.DeleteConversation(id); err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]string{"status": "deleted"})
+		return
+	}
+	if r.Method == http.MethodGet && (len(parts) == 1 || (len(parts) == 2 && parts[1] == "messages")) {
+		msgs, err := s.engine.ListMessages(id, 120)
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"messages": msgs})
+		return
+	}
+	writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "unsupported method"})
 }
 
 func (s *Server) handleExecute(w http.ResponseWriter, r *http.Request) {
@@ -263,7 +368,6 @@ func (s *Server) handleSettings(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case http.MethodGet:
 		cfg := s.engine.Config()
-		// Never leak signing key to browser UI!
 		cfg.Security.SigningKeyHex = "[REDACTED]"
 		writeJSON(w, http.StatusOK, cfg)
 	case http.MethodPost:
@@ -283,6 +387,18 @@ func (s *Server) handleSettings(w http.ResponseWriter, r *http.Request) {
 	default:
 		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "GET/POST only"})
 	}
+}
+
+func (s *Server) handleWarmupLLM(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "POST required"})
+		return
+	}
+	if err := s.engine.WarmupLLM(r.Context()); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"status": "loaded", "llm": s.engine.LLMStatus()})
 }
 
 func (s *Server) handleUnloadLLM(w http.ResponseWriter, r *http.Request) {
@@ -312,9 +428,9 @@ func LaunchAppWindow(url string) string {
 		bin  string
 		args []string
 	}{
-		{"google-chrome", []string{"--app=" + url, "--new-window", "--window-size=1280,820"}},
-		{"chromium", []string{"--app=" + url, "--new-window", "--window-size=1280,820"}},
-		{"chromium-browser", []string{"--app=" + url, "--new-window", "--window-size=1280,820"}},
+		{"google-chrome", []string{"--app=" + url, "--new-window", "--window-size=1360,860"}},
+		{"chromium", []string{"--app=" + url, "--new-window", "--window-size=1360,860"}},
+		{"chromium-browser", []string{"--app=" + url, "--new-window", "--window-size=1360,860"}},
 		{"xdg-open", []string{url}},
 	}
 	for _, b := range browsers {

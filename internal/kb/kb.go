@@ -38,10 +38,21 @@ type ActionDoc struct {
 	RollbackFA    string `json:"rollback_fa"`
 }
 
+// GuideDoc stores a factually verified bilingual Linux reference guide for RAG grounding.
+type GuideDoc struct {
+	ID       string   `json:"id"`
+	Keywords []string `json:"keywords"`
+	TitleEN  string   `json:"title_en"`
+	TitleFA  string   `json:"title_fa"`
+	BodyEN   string   `json:"body_en"`
+	BodyFA   string   `json:"body_fa"`
+}
+
 // Store holds the embedded offline structured knowledge base.
 type Store struct {
 	Errors  []ErrorSignature `json:"errors"`
 	Actions []ActionDoc      `json:"actions"`
+	Guides  []GuideDoc       `json:"guides"`
 }
 
 // Load reads and parses the embedded bilingual knowledge base.
@@ -54,12 +65,19 @@ func Load() (*Store, error) {
 	if err != nil {
 		return nil, fmt.Errorf("read kb actions: %w", err)
 	}
+	guideRaw, err := embeddedKB.ReadFile("data/guides.json")
+	if err != nil {
+		return nil, fmt.Errorf("read kb guides: %w", err)
+	}
 	var s Store
 	if err := json.Unmarshal(errRaw, &s.Errors); err != nil {
 		return nil, fmt.Errorf("parse kb errors: %w", err)
 	}
 	if err := json.Unmarshal(actRaw, &s.Actions); err != nil {
 		return nil, fmt.Errorf("parse kb actions: %w", err)
+	}
+	if err := json.Unmarshal(guideRaw, &s.Guides); err != nil {
+		return nil, fmt.Errorf("parse kb guides: %w", err)
 	}
 	return &s, nil
 }
@@ -72,6 +90,29 @@ func (s *Store) GetAction(id string) (ActionDoc, bool) {
 		}
 	}
 	return ActionDoc{}, false
+}
+
+// MatchGuide finds the best curated bilingual guide matching a user question (prevents 0.8B hallucinations).
+func (s *Store) MatchGuide(text string) (GuideDoc, bool) {
+	lower := strings.ToLower(strings.ReplaceAll(text, "\u200c", " "))
+	bestScore := 0
+	var best GuideDoc
+	for _, g := range s.Guides {
+		score := 0
+		for _, kw := range g.Keywords {
+			if strings.Contains(lower, strings.ToLower(kw)) {
+				score++
+			}
+		}
+		if score > bestScore {
+			bestScore = score
+			best = g
+		}
+	}
+	if bestScore > 0 {
+		return best, true
+	}
+	return GuideDoc{}, false
 }
 
 // MatchError finds matching Linux error signatures, prioritizing the detected distro.
@@ -105,11 +146,12 @@ func (s *Store) MatchError(text, distroID string) []ErrorSignature {
 	return append(distroMatches, genericMatches...)
 }
 
-// Search searches both action docs and error signatures (EN & FA).
+// Search searches actions, error signatures, and guides (EN & FA).
 func (s *Store) Search(query string) map[string]any {
 	q := strings.ToLower(strings.TrimSpace(query))
 	var acts []ActionDoc
 	var errs []ErrorSignature
+	var guides []GuideDoc
 	for _, a := range s.Actions {
 		blob := strings.ToLower(a.ID + " " + a.Category + " " + a.TitleEN + " " + a.TitleFA + " " + a.DescriptionEN + " " + a.DescriptionFA)
 		if q == "" || strings.Contains(blob, q) {
@@ -122,8 +164,15 @@ func (s *Store) Search(query string) map[string]any {
 			errs = append(errs, e)
 		}
 	}
+	for _, g := range s.Guides {
+		blob := strings.ToLower(g.ID + " " + g.TitleEN + " " + g.TitleFA + " " + strings.Join(g.Keywords, " "))
+		if q == "" || strings.Contains(blob, q) {
+			guides = append(guides, g)
+		}
+	}
 	return map[string]any{
 		"actions": acts,
 		"errors":  errs,
+		"guides":  guides,
 	}
 }

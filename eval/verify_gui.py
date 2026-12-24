@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Visual & functional verification of the RS Desktop GUI via Playwright + headless Chrome."""
+"""Visual & functional verification of the RS v0.2.0 conversational Desktop GUI."""
 import os
 import shutil
 import subprocess
@@ -41,7 +41,7 @@ def main():
                 break
         if not url:
             raise RuntimeError("RS GUI did not print bootstrap URL")
-        print("Testing GUI at:", url)
+        print("Testing RS v0.2.0 GUI at:", url)
 
         launch_kwargs = {"args": ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"]}
         chrome_path = find_browser()
@@ -50,46 +50,56 @@ def main():
 
         with sync_playwright() as p:
             browser = p.chromium.launch(**launch_kwargs)
-            page = browser.new_page(viewport={"width": 1360, "height": 860})
-            page.on("pageerror", lambda err: print("PAGEERROR:", err))
+            page = browser.new_page(viewport={"width": 1380, "height": 860})
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.on("console", lambda m: errors.append(f"{m.type}: {m.text}") if m.type == "error" else None)
             page.goto(url, wait_until="networkidle")
-            page.wait_for_timeout(500)
+            page.wait_for_timeout(400)
 
-            # 1. Trigger Persian hardware info (auto Read-Only!)
-            page.fill("#prompt-input", "اطلاعات سخت‌افزاری سیستم را نمایش بده")
-            page.click("#btn-analyze")
-            page.wait_for_timeout(700)
-            page.screenshot(path=str(OUT_DIR / "rs_gui_fa_rtl.png"), full_page=True)
-            console_text = page.inner_text("#console-output")
-            assert "CPU:" in console_text, f"Expected CPU info in console, got: {console_text[:200]}"
-            print("OK: FA RTL Chat & Read-Only execution verified!")
+            # 1. Verified offline guide answer with Markdown + Copy button!
+            page.fill("#prompt-input", "تفاوت pacman -Syu و yay در Arch Linux چیه؟")
+            page.click("#btn-send")
+            page.wait_for_timeout(600)
+            assert "AUR" in page.inner_text(".messages"), "Expected accurate pacman vs yay guide answer"
+            assert page.locator(".copy-btn").count() >= 1, "Expected code copy button in Markdown answer"
+            page.screenshot(path=str(OUT_DIR / "rs_v2_guide_chat.png"))
+            print("OK: Verified zero-hallucination Markdown guide + Copy button!")
 
-            # 2. Trigger mutating request -> verify Approval Modal appears!
+            # 2. Live top processes + inline Result card
+            page.fill("#prompt-input", "پروسس‌های پرمصرف رم سیستم را نمایش بده")
+            page.click("#btn-send")
+            page.wait_for_timeout(600)
+            assert "PID" in page.inner_text(".result-pre"), "Expected live PID table output"
+            print("OK: Live /proc top processes card verified!")
+
+            # 3. Mutating action -> inline Plan card -> explicit Approval Modal
             page.fill("#prompt-input", "فایرفاکس را نصب کن")
-            page.click("#btn-analyze")
+            page.click("#btn-send")
             page.wait_for_timeout(500)
-            page.click("#btn-open-modal")
-            page.wait_for_timeout(300)
-            page.screenshot(path=str(OUT_DIR / "rs_gui_approval_modal.png"), full_page=True)
+            page.click(".plan-btns .btn-danger")
+            page.wait_for_timeout(250)
+            assert "PlanHash" in page.inner_text("#modal-body"), "Expected SHA-256 PlanHash in modal"
             page.click("#btn-modal-cancel")
             print("OK: Explicit Approval Modal verified!")
 
-            # 3. Switch to English LTR and check System & KB tabs
+            # 4. System & Live Top Processes view (EN LTR)
             page.click("#btn-lang")
-            page.wait_for_timeout(300)
-            page.click('.nav-item[data-view="system"]')
-            page.wait_for_timeout(500)
-            page.screenshot(path=str(OUT_DIR / "rs_gui_en_system.png"), full_page=True)
-            print("OK: EN LTR System Hardware view verified!")
+            page.wait_for_timeout(200)
+            page.click('.nav-btn[data-view="system"]')
+            page.wait_for_timeout(450)
+            assert page.locator("#proc-tbody tr").count() >= 3, "Expected live process rows"
+            print("OK: EN LTR System & Live Processes view verified!")
 
-            page.click('.nav-item[data-view="history"]')
-            page.wait_for_timeout(400)
+            # 5. History & Hash-Chain Verification
+            page.click('.nav-btn[data-view="history"]')
+            page.wait_for_timeout(350)
             page.click("#btn-verify-chain")
-            page.wait_for_timeout(400)
-            chain_txt = page.inner_text("#chain-status")
-            assert "verified" in chain_txt.lower(), f"Expected chain verified, got: {chain_txt}"
-            print("OK: Audit hash-chain UI verification passed:", chain_txt)
+            page.wait_for_timeout(350)
+            assert "verified" in page.inner_text("#chain-status").lower()
+            print("OK: Audit hash-chain UI verification passed!")
 
+            assert not errors, f"Browser console/page errors: {errors}"
             browser.close()
     finally:
         proc.terminate()

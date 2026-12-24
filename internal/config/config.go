@@ -13,7 +13,7 @@ import (
 )
 
 // Version is the semantic version of RS.
-const Version = "0.1.0"
+const Version = "0.2.0"
 
 // SecurityProfile controls non-overrideable operational boundaries.
 type SecurityProfile string
@@ -313,6 +313,21 @@ func Load(overridePath string) (*Config, error) {
 	}
 	if err := cfg.EnsureSigningKey(); err != nil {
 		return nil, err
+	}
+	// Auto-heal stale paths after upgrades or newly downloaded models.
+	if _, serr := os.Stat(cfg.Model.ModelPath); serr != nil {
+		if found := findDefaultModel(cfg.DataDir); found != "" {
+			if _, ferr := os.Stat(found); ferr == nil {
+				cfg.Model.ModelPath = found
+			}
+		}
+	}
+	if _, serr := os.Stat(cfg.Model.LlamaServerPath); serr != nil {
+		if found := findDefaultLlamaServer(cfg.DataDir); found != "" {
+			if _, ferr := os.Stat(found); ferr == nil {
+				cfg.Model.LlamaServerPath = found
+			}
+		}
 	}
 	return cfg, nil
 }

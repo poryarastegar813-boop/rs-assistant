@@ -521,6 +521,101 @@ func (e *Executor) runBuiltin(ctx context.Context, plan planner.Plan, name strin
 		}
 		return msg + "\n", snapID, nil
 
+	case "process_top":
+		procs := osadapter.TopProcesses(15)
+		var b strings.Builder
+		b.WriteString("=== Top Running Processes (by RAM RSS) ===\n")
+		fmt.Fprintf(&b, "%-7s %-6s %-10s %-20s %s\n", "PID", "STATE", "RSS (MB)", "NAME", "COMMAND")
+		for _, pr := range procs {
+			fmt.Fprintf(&b, "%-7d %-6s %8.1f   %-20s %s\n", pr.PID, pr.State, pr.RSSMB, pr.Name, pr.Cmdline)
+		}
+		return b.String(), "", nil
+
+	case "power_info":
+		snap := osadapter.ReadPowerThermal()
+		return snap.Format(), "", nil
+
+	case "file_read":
+		target := plan.Params["resolved_path"]
+		guard := security.NewPathGuard(e.cfg.Security.AllowedRoots)
+		data, err := guard.ReadFileSafe(target, 128*1024)
+		if err != nil {
+			return "", "", err
+		}
+		return fmt.Sprintf("=== %s (%d bytes) ===\n%s\n", target, len(data), string(data)), "", nil
+
+	case "dir_list":
+		target := plan.Params["resolved_path"]
+		guard := security.NewPathGuard(e.cfg.Security.AllowedRoots)
+		if _, _, err := guard.ValidatePath(target, false); err != nil {
+			return "", "", err
+		}
+		entries, err := os.ReadDir(target)
+		if err != nil {
+			return "", "", err
+		}
+		var b strings.Builder
+		fmt.Fprintf(&b, "=== %s (%d entries) ===\n", target, len(entries))
+		lim := min(len(entries), 100)
+		for i := 0; i < lim; i++ {
+			ent := entries[i]
+			info, err := ent.Info()
+			if err != nil {
+				continue
+			}
+			kind := "FILE"
+			if ent.IsDir() {
+				kind = "DIR "
+			} else if ent.Type()&os.ModeSymlink != 0 {
+				kind = "LINK"
+			}
+			fmt.Fprintf(&b, "  %s %10d  %s  %s\n", kind, info.Size(), info.ModTime().Format("2006-01-02 15:04"), ent.Name())
+		}
+		if len(entries) > lim {
+			fmt.Fprintf(&b, "  ... (%d more entries omitted)\n", len(entries)-lim)
+		}
+		return b.String(), "", nil
+
+	case "file_delete":
+		target := plan.Params["resolved_path"]
+		guard := security.NewPathGuard(e.cfg.Security.AllowedRoots)
+		rootDir, rel, err := guard.ValidatePath(target, true)
+		if err != nil {
+			return "", "", err
+		}
+		if rel == "." {
+			return "", "", errors.New("refusing to delete root directory")
+		}
+		orig, err := guard.ReadFileSafe(target, 16*1024*1024)
+		if err != nil {
+			return "", "", fmt.Errorf("cannot snapshot regular file before deletion: %w", err)
+		}
+		buf := make([]byte, 8)
+		_, _ = rand.Read(buf)
+		snapID := "snap-" + hex.EncodeToString(buf)
+		backupPath := filepath.Join(e.cfg.SnapshotDir(), snapID+".bak")
+		if err := os.WriteFile(backupPath, orig, 0o600); err != nil {
+			return "", "", fmt.Errorf("create rollback snapshot: %w", err)
+		}
+		sum := sha256.Sum256(orig)
+		_ = e.store.SaveSnapshot(history.SnapshotRecord{
+			ID:           snapID,
+			PlanID:       plan.PlanID,
+			OriginalPath: target,
+			BackupPath:   backupPath,
+			SHA256:       hex.EncodeToString(sum[:]),
+			CreatedAt:    time.Now().UTC().Format(time.RFC3339),
+		})
+		root, err := os.OpenRoot(rootDir)
+		if err != nil {
+			return "", snapID, err
+		}
+		defer root.Close()
+		if err := root.Remove(rel); err != nil {
+			return "", snapID, err
+		}
+		return fmt.Sprintf("Deleted %s (rollback snapshot saved: %s)\n", target, snapID), snapID, nil
+
 	default:
 		return "", "", fmt.Errorf("unknown builtin step: %s", name)
 	}

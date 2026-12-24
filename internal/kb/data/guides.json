@@ -1,0 +1,50 @@
+[
+  {
+    "id": "guide_pacman_yay",
+    "keywords": ["pacman", "yay", "aur", "paru", "-syu"],
+    "title_en": "Difference between pacman -Syu and yay on Arch Linux",
+    "title_fa": "تفاوت pacman -Syu و yay در Arch Linux",
+    "body_en": "### `pacman -Syu` vs `yay`\n\n- **`pacman -Syu`** (Official Arch package manager):\n  - Syncs official repository databases (`-S`), refreshes package lists (`-y`), and upgrades all installed official packages (`-u`).\n  - Runs only official, signed binary packages from Arch repositories (`core`, `extra`, `multilib`).\n  - Always upgrade fully — avoid partial upgrades (`pacman -Sy <pkg>` without `-u`).\n- **`yay`** (AUR helper written in Go):\n  - Wraps `pacman` **and** also builds/installs community packages from the **AUR (Arch User Repository)** using `PKGBUILD` scripts.\n  - Running `yay` (or `yay -Syu`) upgrades **both** official packages and AUR packages.\n  - Always inspect unfamiliar AUR `PKGBUILD` files before installing.\n\n```bash\n# Upgrade official packages only:\nsudo pacman -Syu\n\n# Upgrade official + AUR packages (review PKGBUILDs carefully):\nyay -Syu\n```",
+    "body_fa": "### تفاوت `pacman -Syu` و `yay` در Arch Linux\n\n- **`pacman -Syu`** (مدیر بسته رسمی Arch):\n  - پایگاه داده مخازن رسمی را همگام‌سازی (`-Sy`) و تمام بسته‌های رسمی نصب‌شده را به‌طور کامل ارتقا (`-u`) می‌دهد.\n  - فقط بسته‌های باینری رسمی و امضاشده مخازن `core`، `extra` و `multilib` را مدیریت می‌کند.\n  - در Arch هرگز ارتقای ناقص (`pacman -Sy pkg` بدون `-u`) انجام ندهید.\n- **`yay`** (دستیار AUR نوشته‌شده با Go):\n  - علاوه‌بر انجام کارهای `pacman`، می‌تواند بسته‌های کاربری مخزن **AUR** را از روی فایل `PKGBUILD` کامپایل و نصب کند.\n  - اجرای `yay` (یا `yay -Syu`) هم بسته‌های رسمی و هم بسته‌های AUR را به‌روز می‌کند.\n  - پیش از نصب بسته‌های ناشناس از AUR، فایل `PKGBUILD` آن‌ها را بررسی کنید.\n\n```bash\n# ارتقای فقط بسته‌های رسمی:\nsudo pacman -Syu\n\n# ارتقای بسته‌های رسمی و AUR:\nyay -Syu\n```"
+  },
+  {
+    "id": "guide_permissions",
+    "keywords": ["chmod", "chown", "permission", "پرمیشن", "مجوز", "دسترسی"],
+    "title_en": "Linux File Permissions (chmod & chown)",
+    "title_fa": "مدیریت مجوزهای فایل در لینوکس (chmod و chown)",
+    "body_en": "### Safe Linux File Permissions\n\n- Each file has three permission groups: **owner (u)**, **group (g)**, and **others (o)**, each with **read (`4`)**, **write (`2`)**, and **execute (`1`)**.\n- Common safe presets:\n  - `644` (`rw-r--r--`): normal text/config files.\n  - `600` (`rw-------`): private files (SSH keys, secrets, RS config).\n  - `755` (`rwxr-xr-x`): executables and directories.\n- **Avoid `chmod -R 777`** — it grants full write/execute access to every local user.\n\n```bash\n# Inspect current permissions:\nls -la <path>\n\n# Make a script executable for the owner:\nchmod u+x script.sh\n\n# Change owner:\nsudo chown user:user <path>\n```",
+    "body_fa": "### مدیریت ایمن مجوزها در لینوکس\n\n- هر فایل سه گروه دسترسی دارد: **مالک (`u`)**، **گروه (`g`)** و **سایرین (`o`)** با مقادیر **خواندن (`4`)**، **نوشتن (`2`)** و **اجرا (`1`)**.\n- مقادیر رایج و ایمن:\n  - `644`: فایل‌های عادی و تنظیمات غیرحساس\n  - `600`: فایل‌های خصوصی (کلید SSH، تنظیمات امنیتی و فایل‌های RS)\n  - `755`: پوشه‌ها و فایل‌های اجرایی\n- از دستور **`chmod -R 777`** پرهیز کنید چون دسترسی کامل به همه کاربران می‌دهد.\n\n```bash\n# مشاهده مجوزهای فعلی:\nls -la <path>\n\n# دادن مجوز اجرا به یک اسکریپت:\nchmod u+x script.sh\n```"
+  },
+  {
+    "id": "guide_ufw_firewall",
+    "keywords": ["ufw", "firewall", "فایروال", "nftables", "iptables"],
+    "title_en": "Setting up UFW Firewall Safely",
+    "title_fa": "فعال‌سازی ایمن فایروال UFW",
+    "body_en": "### UFW Firewall Basics\n\n1. Install `ufw` if missing (`pacman -S ufw` or `apt install ufw`).\n2. Deny incoming by default, allow outgoing by default.\n3. Allow SSH **before** enabling if you connect remotely!\n\n```bash\nsudo ufw default deny incoming\nsudo ufw default allow outgoing\nsudo ufw allow ssh   # only if you use SSH\nsudo ufw enable\nsudo ufw status verbose\n```",
+    "body_fa": "### راه‌اندازی ایمن فایروال UFW\n\n1. در صورت نصب نبودن: روی Arch با `sudo pacman -S ufw` و روی Ubuntu با `sudo apt install ufw` نصب کنید.\n2. سیاست پیش‌فرض ایمن: بستن ترافیک ورودی و مجاز کردن خروجی.\n3. اگر با SSH متصل هستید، حتماً **قبل** از فعال‌سازی پورت SSH را باز کنید.\n\n```bash\nsudo ufw default deny incoming\nsudo ufw default allow outgoing\nsudo ufw allow ssh   # فقط در صورت استفاده از SSH\nsudo ufw enable\nsudo ufw status verbose\n```"
+  },
+  {
+    "id": "guide_systemd",
+    "keywords": ["systemd", "systemctl", "enable", "disable", "service", "سرویس"],
+    "title_en": "Managing Services with systemd / systemctl",
+    "title_fa": "مدیریت سرویس‌ها با systemd و systemctl",
+    "body_en": "### Common `systemctl` Commands\n\n- Check status: `systemctl status <unit>`\n- Start now and enable at boot: `sudo systemctl enable --now <unit>`\n- Restart: `sudo systemctl restart <unit>`\n- View failed units: `systemctl --failed`\n- Read logs for a unit: `journalctl -u <unit> -n 50 --no-pager`\n\nYou can ask RS directly to inspect failed services, check a unit's status, or plan a safe restart.",
+    "body_fa": "### دستورات کاربردی `systemctl`\n\n- بررسی وضعیت: `systemctl status <unit>`\n- فعال‌سازی و اجرای فوری در بوت: `sudo systemctl enable --now <unit>`\n- راه‌اندازی مجدد: `sudo systemctl restart <unit>`\n- دیدن سرویس‌های دارای خطا: `systemctl --failed`\n- مشاهده لاگ سرویس: `journalctl -u <unit> -n 50 --no-pager`\n\nمی‌توانید مستقیم از RS بخواهید وضعیت سرویس‌ها یا سرویس‌های خراب را نمایش دهد."
+  },
+  {
+    "id": "guide_zram_ram",
+    "keywords": ["zram", "swap", "سواپ", "کنده", "slow", "8gb", "۸ گیگ"],
+    "title_en": "Improving Performance on 8 GB RAM (zram & Diagnostics)",
+    "title_fa": "بهینه‌سازی سرعت روی سیستم‌های با ۸ گیگابایت رم (zram)",
+    "body_en": "### Speeding up Low-RAM Linux Systems\n\n1. Check top RAM consumers via RS (`process.top`).\n2. Enable compressed **zram** swap (faster than disk swap, great on 8 GB RAM):\n   - On Arch Linux: install `zram-generator` and configure `/etc/systemd/zram-generator.conf`.\n3. Keep RS's local LLM unloaded when idle (`idle_timeout_sec=120`) so it uses **0 MB** RAM.\n4. Review failed services (`systemctl --failed`) and boot errors (`journalctl -p 3`).",
+    "body_fa": "### افزایش سرعت لینوکس روی سیستم‌های ۸ گیگابایتی\n\n1. ابتدا با RS فرایندهای پرمصرف رم را بررسی کنید (`پروسس‌های پرمصرف رم`).\n2. استفاده از **zram** (حافظه Swap فشرده‌شده در رم) روی ۸ گیگابایت رم بسیار سریع‌تر از Swap روی دیسک است:\n   - در Arch Linux بسته `zram-generator` را نصب و `/etc/systemd/zram-generator.conf` را تنظیم کنید.\n3. در تنظیمات RS زمان تخلیه خودکار مدل (`idle_timeout_sec`) را روی `120` ثانیه نگه دارید تا هنگام بیکاری **0 MB** رم مصرف شود.\n4. لاگ خطاهای اخیر سیستم را با RS بررسی کنید (`لاگ خطاهای اخیر سیستم`)."
+  },
+  {
+    "id": "guide_rs_about",
+    "keywords": ["چیکار می‌تونی", "چیکار میتونی", "چه کارهایی", "کی هستی", "معرفی", "who are you", "what can you do", "help me", "سلام"],
+    "title_en": "About RS — Your Offline Linux Assistant",
+    "title_fa": "معرفی RS — دستیار هوشمند آفلاین لینوکس",
+    "body_en": "### Hi! I'm **RS** — your local, offline Linux assistant.\n\nEverything runs locally with **zero telemetry**, **no direct shell execution**, and **explicit confirmation** before any change. Here is what I can do right now:\n\n- **System & Diagnostics:** hardware specs, top RAM processes (`/proc`), disk usage, battery & thermals, recent `journalctl` errors.\n- **Network:** Wi-Fi diagnostics, listening ports (`ss -tuln`), bounded `ping`.\n- **Packages (Arch/Debian/Fedora):** search, inspect info, check updates, find orphan/unused packages, safe install/remove plans.\n- **Files (traversal-safe `os.Root`):** find, read (redacted), list dirs, create/edit & delete with SHA-256 **rollback snapshots**.\n- **Services & Errors:** failed services, unit status, safe restart plans, offline error KB + local `Qwen3.5-0.8B` AI routing.",
+    "body_fa": "### سلام! من **RS** هستم — دستیار هوشمند محلی و کاملاً آفلاین لینوکس.\n\nهمه‌چیز روی سیستم خودتان بدون ارسال هیچ داده‌ای، بدون اجرای مستقیم `shell` و با **تأیید صریح قبل از هر تغییر** اجرا می‌شود. قابلیت‌های واقعی فعلی من:\n\n- **سیستم و عیب‌یابی:** اطلاعات سخت‌افزار، پروسس‌های پرمصرف رم (`/proc`)، فضای دیسک، باتری و دما، لاگ خطاهای `journalctl`.\n- **شبکه:** عیب‌یابی وای‌فای، پورت‌های باز (`ss -tuln`) و تست `ping` ایمن.\n- **بسته‌ها (Arch/Debian/Fedora):** جستجو، جزئیات بسته، بررسی آپدیت، شناسایی بسته‌های غیرضروری، برنامه نصب/حذف ایمن.\n- **فایل‌ها (محافظت‌شده با `os.Root`):** جستجو، خواندن امن، لیست پوشه، ساخت/ویرایش و حذف همراه با **پشتیبان بازیابی SHA-256**.\n- **سرویس‌ها و خطاها:** سرویس‌های خراب، وضعیت و ریستارت ایمن، پایگاه دانش آفلاین و مدل محلی `Qwen3.5-0.8B`."
+  }
+]

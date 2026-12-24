@@ -29,38 +29,38 @@ type ExecutionStep struct {
 
 // Plan is the immutable, cryptographically hashable execution specification reviewed by the user.
 type Plan struct {
-	PlanID            string              `json:"plan_id"`
-	PlanHash          string              `json:"plan_hash"`
-	CreatedAt         string              `json:"created_at"`
-	ActionID          string              `json:"action_id"`
-	Language          string              `json:"language"`
-	GoalEN            string              `json:"goal_en"`
-	GoalFA            string              `json:"goal_fa"`
-	ChangesEN         string              `json:"changes_en"`
-	ChangesFA         string              `json:"changes_fa"`
-	ConsequencesEN    string              `json:"consequences_en"`
-	ConsequencesFA    string              `json:"consequences_fa"`
-	RollbackEN        string              `json:"rollback_en"`
-	RollbackFA        string              `json:"rollback_fa"`
-	RiskLevel         security.RiskLevel  `json:"risk_level"`
-	RequiresApproval  bool                `json:"requires_approval"`
-	RequiresPhrase    bool                `json:"requires_phrase"`
-	RequiresPrivilege bool                `json:"requires_privilege"`
-	HardBlocked       bool                `json:"hard_blocked"`
-	BlockReasonEN     string              `json:"block_reason_en,omitempty"`
-	BlockReasonFA     string              `json:"block_reason_fa,omitempty"`
-	Ambiguous         bool                `json:"ambiguous"`
-	AmbiguityEN       string              `json:"ambiguity_en,omitempty"`
-	AmbiguityFA       string              `json:"ambiguity_fa,omitempty"`
-	AffectedPaths     []string            `json:"affected_paths,omitempty"`
-	Params            map[string]string   `json:"params"`
-	Steps             []ExecutionStep     `json:"steps"`
-	DistroID          string              `json:"distro_id"`
-	PackageManager    string              `json:"package_manager"`
-	KBMatches         []kb.ErrorSignature `json:"kb_matches,omitempty"`
-	LLMExplanationEN  string              `json:"llm_explanation_en,omitempty"`
-	LLMExplanationFA  string              `json:"llm_explanation_fa,omitempty"`
-	Notes             []string            `json:"notes,omitempty"`
+	PlanID            string                  `json:"plan_id"`
+	PlanHash          string                  `json:"plan_hash"`
+	CreatedAt         string                  `json:"created_at"`
+	ActionID          string                  `json:"action_id"`
+	Language          string                  `json:"language"`
+	GoalEN            string                  `json:"goal_en"`
+	GoalFA            string                  `json:"goal_fa"`
+	ChangesEN         string                  `json:"changes_en"`
+	ChangesFA         string                  `json:"changes_fa"`
+	ConsequencesEN    string                  `json:"consequences_en"`
+	ConsequencesFA    string                  `json:"consequences_fa"`
+	RollbackEN        string                  `json:"rollback_en"`
+	RollbackFA        string                  `json:"rollback_fa"`
+	RiskLevel         security.RiskLevel      `json:"risk_level"`
+	RequiresApproval  bool                    `json:"requires_approval"`
+	RequiresPhrase    bool                    `json:"requires_phrase"`
+	RequiresPrivilege bool                    `json:"requires_privilege"`
+	HardBlocked       bool                    `json:"hard_blocked"`
+	BlockReasonEN     string                  `json:"block_reason_en,omitempty"`
+	BlockReasonFA     string                  `json:"block_reason_fa,omitempty"`
+	Ambiguous         bool                    `json:"ambiguous"`
+	AmbiguityEN       string                  `json:"ambiguity_en,omitempty"`
+	AmbiguityFA       string                  `json:"ambiguity_fa,omitempty"`
+	AffectedPaths     []string                `json:"affected_paths,omitempty"`
+	Params            map[string]string       `json:"params"`
+	Steps             []ExecutionStep         `json:"steps"`
+	DistroID          string                  `json:"distro_id"`
+	PackageManager    string                  `json:"package_manager"`
+	KBMatches         []kb.ErrorSignature     `json:"kb_matches,omitempty"`
+	LLMExplanationEN  string                  `json:"llm_explanation_en,omitempty"`
+	LLMExplanationFA  string                  `json:"llm_explanation_fa,omitempty"`
+	Notes             []string                `json:"notes,omitempty"`
 	ApprovalToken     *security.ApprovalToken `json:"approval_token,omitempty"`
 }
 
@@ -69,16 +69,29 @@ func AllowedActions() []string {
 	return []string{
 		"pkg.install",
 		"pkg.remove",
+		"pkg.search",
+		"pkg.info",
+		"pkg.updates.check",
 		"pkg.unused.detect",
 		"file.find",
+		"file.read",
+		"file.backup_and_write",
+		"file.delete",
+		"dir.list",
 		"disk.usage",
+		"process.top",
 		"net.wifi.diagnose",
+		"net.ports",
+		"net.ping",
 		"sys.hardware.info",
 		"sys.os.info",
+		"sys.logs.errors",
+		"sys.power.info",
+		"service.list",
 		"service.status",
 		"service.restart",
 		"log.error.analyze",
-		"file.backup_and_write",
+		"ai.chat",
 	}
 }
 
@@ -123,8 +136,7 @@ func BuildPlan(cfg *config.Config, sysCtx osadapter.SystemContext, kbStore *kb.S
 			fmt.Sprintf("عملیات %q در فهرست مجاز RS وجود ندارد.", intent.ActionID))
 	}
 
-	doc, hasDoc := kbStore.GetAction(intent.ActionID)
-	if hasDoc {
+	if doc, hasDoc := kbStore.GetAction(intent.ActionID); hasDoc {
 		p.GoalEN = doc.TitleEN
 		p.GoalFA = doc.TitleFA
 		p.RollbackEN = doc.RollbackEN
@@ -134,6 +146,14 @@ func BuildPlan(cfg *config.Config, sysCtx osadapter.SystemContext, kbStore *kb.S
 	guard := security.NewPathGuard(cfg.Security.AllowedRoots)
 
 	switch intent.ActionID {
+	case "ai.chat":
+		p.RiskLevel = security.RiskReadOnly
+		p.ChangesEN = "None (local offline AI response grounded in live OS context & KB)."
+		p.ChangesFA = "بدون تغییر (پاسخ گفت‌وگومحور مدل محلی آفلاین بر اساس اطلاعات زنده سیستم)."
+		p.ConsequencesEN = "Read-only conversation; no system commands are executed."
+		p.ConsequencesFA = "فقط گفت‌وگو؛ هیچ دستوری روی سیستم اجرا نمی‌شود."
+		p.Steps = nil
+
 	case "pkg.install":
 		pkg := strings.TrimSpace(p.Params["package"])
 		if err := security.ValidatePackageName(pkg); err != nil {
@@ -163,7 +183,7 @@ func BuildPlan(cfg *config.Config, sysCtx osadapter.SystemContext, kbStore *kb.S
 			DisplayCmd: formatCmd(bin, args, reqRoot && !sysCtx.IsRoot),
 		}}
 		if p.RequiresPrivilege && !cfg.Security.AllowPrivilegeAction {
-			p.Notes = append(p.Notes, "Elevated execution is disabled in RS security settings. You may enable it or run the displayed command manually with sudo.")
+			p.Notes = append(p.Notes, "Elevated execution is disabled in RS Security Settings. Enable it or run the displayed command manually with sudo.")
 		}
 
 	case "pkg.remove":
@@ -171,7 +191,6 @@ func BuildPlan(cfg *config.Config, sysCtx osadapter.SystemContext, kbStore *kb.S
 		if err := security.ValidatePackageName(pkg); err != nil {
 			return hardBlock(p, err.Error(), "نام بسته نامعتبر یا ناامن است.")
 		}
-		// Prevent accidental removal of critical core system packages.
 		criticalPkgs := map[string]bool{
 			"linux": true, "glibc": true, "systemd": true, "pacman": true, "apt": true,
 			"dpkg": true, "base": true, "bash": true, "coreutils": true, "openssl": true, "sudo": true,
@@ -203,6 +222,57 @@ func BuildPlan(cfg *config.Config, sysCtx osadapter.SystemContext, kbStore *kb.S
 			DisplayCmd: formatCmd(bin, args, reqRoot && !sysCtx.IsRoot),
 		}}
 
+	case "pkg.search":
+		pkg := strings.TrimSpace(p.Params["package"])
+		if err := security.ValidatePackageName(pkg); err != nil {
+			return hardBlock(p, err.Error(), "عبارت جستجوی بسته نامعتبر است.")
+		}
+		bin, args, _, ok := sysCtx.Profile.ResolveCommand("pkg_search", map[string]string{"package": pkg})
+		if !ok {
+			return hardBlock(p, "No package search mapping for this distro.", "پروفایل جستجوی بسته برای این توزیع تعریف نشده است.")
+		}
+		p.RiskLevel = security.RiskReadOnly
+		p.GoalEN = fmt.Sprintf("Search repository packages for '%s'", pkg)
+		p.GoalFA = fmt.Sprintf("جستجوی بسته‌های مرتبط با «%s»", pkg)
+		p.ChangesEN = "None (read-only package repository search)."
+		p.ChangesFA = "بدون تغییر (فقط جستجو در مخازن)."
+		p.Steps = []ExecutionStep{{
+			Kind: "command", Bin: bin, Args: args, RequiresRoot: false,
+			DisplayCmd: formatCmd(bin, args, false),
+		}}
+
+	case "pkg.info":
+		pkg := strings.TrimSpace(p.Params["package"])
+		if err := security.ValidatePackageName(pkg); err != nil {
+			return hardBlock(p, err.Error(), "نام بسته نامعتبر است.")
+		}
+		bin, args, _, ok := sysCtx.Profile.ResolveCommand("pkg_info", map[string]string{"package": pkg})
+		if !ok {
+			return hardBlock(p, "No package info mapping for this distro.", "پروفایل مشاهده اطلاعات بسته تعریف نشده است.")
+		}
+		p.RiskLevel = security.RiskReadOnly
+		p.GoalEN = fmt.Sprintf("Inspect package details for '%s'", pkg)
+		p.GoalFA = fmt.Sprintf("مشاهده جزئیات بسته «%s»", pkg)
+		p.ChangesEN = "None (read-only package metadata)."
+		p.ChangesFA = "بدون تغییر (فقط خواندن مشخصات بسته)."
+		p.Steps = []ExecutionStep{{
+			Kind: "command", Bin: bin, Args: args, RequiresRoot: false,
+			DisplayCmd: formatCmd(bin, args, false),
+		}}
+
+	case "pkg.updates.check":
+		bin, args, _, ok := sysCtx.Profile.ResolveCommand("pkg_updates_check", map[string]string{})
+		if !ok {
+			return hardBlock(p, "No update-check command configured for this distro.", "دستور بررسی آپدیت برای این توزیع تعریف نشده است.")
+		}
+		p.RiskLevel = security.RiskReadOnly
+		p.ChangesEN = "None (checks pending updates without installing)."
+		p.ChangesFA = "بدون تغییر (فقط فهرست آپدیت‌های موجود)."
+		p.Steps = []ExecutionStep{{
+			Kind: "command", Bin: bin, Args: args, RequiresRoot: false,
+			DisplayCmd: formatCmd(bin, args, false),
+		}}
+
 	case "pkg.unused.detect":
 		bin, args, reqRoot, ok := sysCtx.Profile.ResolveCommand("pkg_unused_list", map[string]string{})
 		p.RiskLevel = security.RiskReadOnly
@@ -216,10 +286,7 @@ func BuildPlan(cfg *config.Config, sysCtx osadapter.SystemContext, kbStore *kb.S
 				DisplayCmd: formatCmd(bin, args, false),
 			}}
 		} else {
-			p.Steps = []ExecutionStep{{
-				Kind: "builtin", BuiltinName: "pkg_unused_fallback",
-				DisplayCmd: "rs builtin pkg.unused.detect",
-			}}
+			p.Steps = []ExecutionStep{{Kind: "builtin", BuiltinName: "pkg_unused_fallback", DisplayCmd: "rs builtin pkg.unused.detect"}}
 		}
 
 	case "file.find":
@@ -243,12 +310,7 @@ func BuildPlan(cfg *config.Config, sysCtx osadapter.SystemContext, kbStore *kb.S
 				searchRoot = cands[0]
 			}
 		}
-		if searchRoot == "" {
-			searchRoot = sysCtx.HomeDir
-			if _, _, err := guard.ValidatePath(searchRoot, false); err != nil && len(cfg.Security.AllowedRoots) > 0 {
-				searchRoot = cfg.Security.AllowedRoots[0]
-			}
-		}
+		searchRoot = resolveSafeDefaultRoot(cfg, sysCtx, guard, searchRoot)
 		rootDir, rel, err := guard.ValidatePath(searchRoot, false)
 		if err != nil {
 			return hardBlock(p, err.Error(), "مسیر جستجو خارج از محدوده مجاز یا محافظت‌شده است.")
@@ -261,66 +323,217 @@ func BuildPlan(cfg *config.Config, sysCtx osadapter.SystemContext, kbStore *kb.S
 		p.GoalFA = fmt.Sprintf("جستجوی فایل «%s» در مسیر %s", pat, target)
 		p.ChangesEN = "None (bounded, symlink-safe read-only walk)."
 		p.ChangesFA = "بدون تغییر (پیمایش فقط‌خواندنی و ایمن)."
-		p.ConsequencesEN = "Reads directory entries only; max depth 8 and capped results."
-		p.ConsequencesFA = "فقط نام فایل‌ها بررسی می‌شود؛ محدودیت عمق و تعداد نتایج فعال است."
 		p.Steps = []ExecutionStep{{
 			Kind: "builtin", BuiltinName: "file_find",
 			DisplayCmd: fmt.Sprintf("rs builtin file.find --root %s --pattern %s", target, pat),
 		}}
 
-	case "disk.usage":
-		target := p.Params["path"]
+	case "file.read":
+		target := strings.TrimSpace(p.Params["path"])
 		if target == "" {
-			target = sysCtx.HomeDir
+			p.Ambiguous = true
+			p.AmbiguityEN = "Please specify the file path to read."
+			p.AmbiguityFA = "مسیر فایل مورد نظر برای خواندن مشخص نشده است."
+			p.finalizeHash()
+			return p
 		}
-		if rootDir, rel, err := guard.ValidatePath(target, false); err == nil {
-			target = filepath.Join(rootDir, rel)
-		} else {
-			target = sysCtx.HomeDir
+		target = expandHome(target, sysCtx.HomeDir)
+		if !filepath.IsAbs(target) {
+			target = filepath.Join(resolveSafeDefaultRoot(cfg, sysCtx, guard, ""), target)
 		}
+		rootDir, rel, err := guard.ValidatePath(target, false)
+		if err != nil {
+			return hardBlock(p, err.Error(), "مسیر فایل خارج از محدوده مجاز یا محافظت‌شده است.")
+		}
+		resolved := filepath.Join(rootDir, rel)
+		p.Params["resolved_path"] = resolved
+		p.RiskLevel = security.RiskReadOnly
+		p.AffectedPaths = []string{resolved}
+		p.GoalEN = fmt.Sprintf("Read file %s (redacted)", resolved)
+		p.GoalFA = fmt.Sprintf("خواندن امن فایل %s", resolved)
+		p.ChangesEN = "None (read-only bounded preview via os.Root)."
+		p.ChangesFA = "بدون تغییر (پیش‌نمایش امن و فقط‌خواندنی)."
+		p.Steps = []ExecutionStep{{
+			Kind: "builtin", BuiltinName: "file_read",
+			DisplayCmd: fmt.Sprintf("rs builtin file.read --path %s", resolved),
+		}}
+
+	case "dir.list":
+		target := strings.TrimSpace(p.Params["path"])
+		target = expandHome(target, sysCtx.HomeDir)
+		target = resolveSafeDefaultRoot(cfg, sysCtx, guard, target)
+		rootDir, rel, err := guard.ValidatePath(target, false)
+		if err != nil {
+			return hardBlock(p, err.Error(), "مسیر پوشه خارج از محدوده مجاز یا محافظت‌شده است.")
+		}
+		resolved := filepath.Join(rootDir, rel)
+		p.Params["resolved_path"] = resolved
+		p.RiskLevel = security.RiskReadOnly
+		p.AffectedPaths = []string{resolved}
+		p.GoalEN = fmt.Sprintf("List contents of %s", resolved)
+		p.GoalFA = fmt.Sprintf("نمایش محتوای پوشه %s", resolved)
+		p.ChangesEN = "None (read-only directory listing)."
+		p.ChangesFA = "بدون تغییر (فقط نمایش فهرست فایل‌ها)."
+		p.Steps = []ExecutionStep{{
+			Kind: "builtin", BuiltinName: "dir_list",
+			DisplayCmd: fmt.Sprintf("rs builtin dir.list --path %s", resolved),
+		}}
+
+	case "file.backup_and_write":
+		target := strings.TrimSpace(p.Params["path"])
+		if _, exists := p.Params["content"]; !exists {
+			return hardBlock(p, "Missing file content parameter.", "محتوای فایل مشخص نشده است.")
+		}
+		target = expandHome(target, sysCtx.HomeDir)
+		if !filepath.IsAbs(target) {
+			target = filepath.Join(resolveSafeDefaultRoot(cfg, sysCtx, guard, ""), target)
+		}
+		rootDir, rel, err := guard.ValidatePath(target, true)
+		if err != nil {
+			return hardBlock(p, err.Error(), "مسیر نوشتن فایل خارج از محدوده مجاز یا محافظت‌شده است.")
+		}
+		resolved := filepath.Join(rootDir, rel)
+		p.Params["resolved_path"] = resolved
+		p.RiskLevel = security.RiskLow
+		p.RequiresApproval = true
+		p.AffectedPaths = []string{resolved}
+		p.GoalEN = fmt.Sprintf("Safely write %s (with rollback backup)", resolved)
+		p.GoalFA = fmt.Sprintf("ساخت/ویرایش ایمن فایل %s همراه با نسخه پشتیبان", resolved)
+		p.ChangesEN = "Saves SHA-256 verified backup snapshot (if file exists), then writes new contents."
+		p.ChangesFA = "در صورت وجود فایل، نسخه پشتیبان ذخیره شده و سپس محتوای جدید نوشته می‌شود."
+		p.Steps = []ExecutionStep{{
+			Kind: "builtin", BuiltinName: "file_backup_write",
+			DisplayCmd: fmt.Sprintf("rs builtin file.backup_and_write --path %s", resolved),
+		}}
+
+	case "file.delete":
+		target := strings.TrimSpace(p.Params["path"])
+		if target == "" {
+			p.Ambiguous = true
+			p.AmbiguityEN = "Please specify the exact file path to delete."
+			p.AmbiguityFA = "مسیر دقیق فایل مورد نظر برای حذف مشخص نشده است."
+			p.finalizeHash()
+			return p
+		}
+		target = expandHome(target, sysCtx.HomeDir)
+		if !filepath.IsAbs(target) {
+			target = filepath.Join(resolveSafeDefaultRoot(cfg, sysCtx, guard, ""), target)
+		}
+		rootDir, rel, err := guard.ValidatePath(target, true)
+		if err != nil {
+			return hardBlock(p, err.Error(), "حذف این مسیر توسط سیاست امنیتی مسدود است.")
+		}
+		resolved := filepath.Join(rootDir, rel)
+		p.Params["resolved_path"] = resolved
+		p.RiskLevel = security.RiskHigh
+		p.RequiresApproval = true
+		p.RequiresPhrase = true
+		p.AffectedPaths = []string{resolved}
+		p.GoalEN = fmt.Sprintf("Delete file %s (with SHA-256 rollback backup)", resolved)
+		p.GoalFA = fmt.Sprintf("حذف فایل %s (همراه با نسخه پشتیبان بازیابی)", resolved)
+		p.ChangesEN = "Creates a verified backup snapshot, then removes the single regular file."
+		p.ChangesFA = "ابتدا نسخه پشتیبان ذخیره شده و سپس فایل حذف می‌شود."
+		p.ConsequencesEN = "High-risk operation; requires typed confirmation (CONFIRM / تأیید)."
+		p.ConsequencesFA = "عملیات پرخطر؛ نیازمند تأیید متنی صریح است."
+		p.Steps = []ExecutionStep{{
+			Kind: "builtin", BuiltinName: "file_delete",
+			DisplayCmd: fmt.Sprintf("rs builtin file.delete --path %s", resolved),
+		}}
+
+	case "disk.usage":
+		target := expandHome(p.Params["path"], sysCtx.HomeDir)
+		target = resolveSafeDefaultRoot(cfg, sysCtx, guard, target)
 		p.Params["resolved_path"] = target
 		p.RiskLevel = security.RiskReadOnly
 		p.AffectedPaths = []string{target}
 		p.ChangesEN = "None (reads filesystem stats & directory sizes)."
 		p.ChangesFA = "بدون تغییر (فقط بررسی فضای دیسک)."
-		p.ConsequencesEN = "Safe read-only operation."
-		p.ConsequencesFA = "عملیات امن و فقط‌خواندنی."
 		p.Steps = []ExecutionStep{{
 			Kind: "builtin", BuiltinName: "disk_usage",
 			DisplayCmd: fmt.Sprintf("rs builtin disk.usage --path %s", target),
+		}}
+
+	case "process.top":
+		p.RiskLevel = security.RiskReadOnly
+		p.ChangesEN = "None (reads live process memory stats directly from /proc)."
+		p.ChangesFA = "بدون تغییر (خواندن زنده مصرف حافظه فرایندها از /proc)."
+		p.Steps = []ExecutionStep{{
+			Kind: "builtin", BuiltinName: "process_top",
+			DisplayCmd: "rs builtin process.top --limit 15",
 		}}
 
 	case "net.wifi.diagnose":
 		p.RiskLevel = security.RiskReadOnly
 		p.ChangesEN = "None (read-only wireless/network inspection)."
 		p.ChangesFA = "بدون تغییر (بررسی فقط‌خواندنی شبکه و وای‌فای)."
-		p.ConsequencesEN = "Safe diagnostic check."
-		p.ConsequencesFA = "عملیات تشخیصی امن."
+		p.Steps = []ExecutionStep{{Kind: "builtin", BuiltinName: "wifi_diagnose", DisplayCmd: "rs builtin net.wifi.diagnose"}}
+
+	case "net.ports":
+		p.RiskLevel = security.RiskReadOnly
+		p.ChangesEN = "None (lists open listening sockets)."
+		p.ChangesFA = "بدون تغییر (نمایش پورت‌های باز)."
 		p.Steps = []ExecutionStep{{
-			Kind: "builtin", BuiltinName: "wifi_diagnose",
-			DisplayCmd: "rs builtin net.wifi.diagnose",
+			Kind: "command", Bin: "ss", Args: []string{"-tuln"}, RequiresRoot: false,
+			DisplayCmd: "ss -tuln",
+		}}
+
+	case "net.ping":
+		host := strings.TrimSpace(p.Params["host"])
+		if host == "" {
+			host = "1.1.1.1"
+		}
+		if err := security.ValidateHost(host); err != nil {
+			return hardBlock(p, err.Error(), "آدرس هاست یا آی‌پی نامعتبر است.")
+		}
+		p.Params["host"] = host
+		p.RiskLevel = security.RiskReadOnly
+		p.GoalEN = fmt.Sprintf("Ping %s (3 packets)", host)
+		p.GoalFA = fmt.Sprintf("تست اتصال (Ping) به %s (۳ بسته)", host)
+		p.ChangesEN = "None (sends 3 bounded ICMP echo probes)."
+		p.ChangesFA = "بدون تغییر (فقط ارسال ۳ بسته تست شبکه)."
+		p.Steps = []ExecutionStep{{
+			Kind: "command", Bin: "ping", Args: []string{"-c", "3", "-W", "2", host}, RequiresRoot: false,
+			DisplayCmd: fmt.Sprintf("ping -c 3 -W 2 %s", host),
 		}}
 
 	case "sys.hardware.info":
 		p.RiskLevel = security.RiskReadOnly
 		p.ChangesEN = "None (reads /proc and filesystem stats)."
 		p.ChangesFA = "بدون تغییر (خواندن اطلاعات از /proc)."
-		p.ConsequencesEN = "Safe read-only operation."
-		p.ConsequencesFA = "عملیات امن و فقط‌خواندنی."
-		p.Steps = []ExecutionStep{{
-			Kind: "builtin", BuiltinName: "hardware_info",
-			DisplayCmd: "rs builtin sys.hardware.info",
-		}}
+		p.Steps = []ExecutionStep{{Kind: "builtin", BuiltinName: "hardware_info", DisplayCmd: "rs builtin sys.hardware.info"}}
 
 	case "sys.os.info":
 		p.RiskLevel = security.RiskReadOnly
 		p.ChangesEN = "None (reads /etc/os-release and runtime info)."
 		p.ChangesFA = "بدون تغییر (خواندن مشخصات سیستم‌عامل)."
-		p.ConsequencesEN = "Safe read-only operation."
-		p.ConsequencesFA = "عملیات امن و فقط‌خواندنی."
+		p.Steps = []ExecutionStep{{Kind: "builtin", BuiltinName: "os_info", DisplayCmd: "rs builtin sys.os.info"}}
+
+	case "sys.logs.errors":
+		p.RiskLevel = security.RiskReadOnly
+		p.ChangesEN = "None (reads latest error logs from journalctl, secrets redacted)."
+		p.ChangesFA = "بدون تغییر (خواندن خطاهای اخیر سیستم از journalctl)."
 		p.Steps = []ExecutionStep{{
-			Kind: "builtin", BuiltinName: "os_info",
-			DisplayCmd: "rs builtin sys.os.info",
+			Kind: "command", Bin: "journalctl", Args: []string{"-p", "3", "-n", "30", "--no-pager"}, RequiresRoot: false,
+			DisplayCmd: "journalctl -p 3 -n 30 --no-pager",
+		}}
+
+	case "sys.power.info":
+		p.RiskLevel = security.RiskReadOnly
+		p.ChangesEN = "None (reads /sys/class/power_supply and /sys/class/thermal)."
+		p.ChangesFA = "بدون تغییر (خواندن وضعیت باتری و دما از /sys/class)."
+		p.Steps = []ExecutionStep{{Kind: "builtin", BuiltinName: "power_info", DisplayCmd: "rs builtin sys.power.info"}}
+
+	case "service.list":
+		bin, args, _, ok := sysCtx.Profile.ResolveCommand("service_list", map[string]string{})
+		if !ok {
+			bin, args = "systemctl", []string{"list-units", "--type=service", "--state=failed", "--no-pager"}
+		}
+		p.RiskLevel = security.RiskReadOnly
+		p.ChangesEN = "None (lists failed systemd services)."
+		p.ChangesFA = "بدون تغییر (نمایش سرویس‌های دارای خطا)."
+		p.Steps = []ExecutionStep{{
+			Kind: "command", Bin: bin, Args: args, RequiresRoot: false,
+			DisplayCmd: formatCmd(bin, args, false),
 		}}
 
 	case "service.status":
@@ -347,7 +560,6 @@ func BuildPlan(cfg *config.Config, sysCtx osadapter.SystemContext, kbStore *kb.S
 		if err := security.ValidateServiceName(svc); err != nil {
 			return hardBlock(p, err.Error(), "نام سرویس نامعتبر است.")
 		}
-		// Never allow restarting security/display-critical units automatically without strict block.
 		forbiddenSvc := map[string]bool{"firewalld": true, "ufw": true, "nftables": true, "iptables": true}
 		if forbiddenSvc[strings.ToLower(svc)] {
 			return hardBlock(p,
@@ -375,41 +587,15 @@ func BuildPlan(cfg *config.Config, sysCtx osadapter.SystemContext, kbStore *kb.S
 		matches := kbStore.MatchError(errText, sysCtx.DistroID)
 		p.KBMatches = matches
 		p.RiskLevel = security.RiskReadOnly
-		p.ChangesEN = "None (offline KB matching + sanitized analysis)."
-		p.ChangesFA = "بدون تغییر (تحلیل فقط‌خواندنی بر اساس پایگاه دانش آفلاین)."
+		p.ChangesEN = "None (offline KB matching + local LLM reasoning)."
+		p.ChangesFA = "بدون تغییر (تطبیق با پایگاه دانش آفلاین + تحلیل مدل محلی)."
 		p.ConsequencesEN = "Safe read-only analysis; secrets redacted before analysis."
 		p.ConsequencesFA = "تحلیل امن؛ اطلاعات محرمانه پیش از بررسی پنهان می‌شوند."
-		p.Steps = []ExecutionStep{{
-			Kind: "builtin", BuiltinName: "error_analyze",
-			DisplayCmd: "rs builtin log.error.analyze",
-		}}
-
-	case "file.backup_and_write":
-		target := strings.TrimSpace(p.Params["path"])
-		if _, exists := p.Params["content"]; !exists {
-			return hardBlock(p, "Missing file content parameter.", "محتوای فایل مشخص نشده است.")
-		}
-		rootDir, rel, err := guard.ValidatePath(target, true)
-		if err != nil {
-			return hardBlock(p, err.Error(), "مسیر نوشتن فایل خارج از محدوده مجاز یا محافظت‌شده است.")
-		}
-		resolved := filepath.Join(rootDir, rel)
-		p.Params["resolved_path"] = resolved
-		p.RiskLevel = security.RiskLow
-		p.RequiresApproval = true
-		p.AffectedPaths = []string{resolved}
-		p.GoalEN = fmt.Sprintf("Safely write %s (with rollback backup)", resolved)
-		p.GoalFA = fmt.Sprintf("نوشتن ایمن فایل %s همراه با نسخه پشتیبان", resolved)
-		p.ChangesEN = "Saves SHA-256 verified backup snapshot, then updates file contents."
-		p.ChangesFA = "ابتدا نسخه پشتیبان تأییدشده ذخیره شده و سپس فایل به‌روزرسانی می‌شود."
-		p.Steps = []ExecutionStep{{
-			Kind: "builtin", BuiltinName: "file_backup_write",
-			DisplayCmd: fmt.Sprintf("rs builtin file.backup_and_write --path %s", resolved),
-		}}
+		p.Steps = []ExecutionStep{{Kind: "builtin", BuiltinName: "error_analyze", DisplayCmd: "rs builtin log.error.analyze"}}
 	}
 
-	// Paranoid profile requires explicit confirmation even for read-only actions.
-	if cfg.Security.Profile == config.ProfileParanoid && !p.HardBlocked {
+	// Paranoid profile requires explicit confirmation even for read-only OS actions (not pure AI chat).
+	if cfg.Security.Profile == config.ProfileParanoid && !p.HardBlocked && p.ActionID != "ai.chat" {
 		p.RequiresApproval = true
 	}
 
@@ -422,15 +608,39 @@ func BuildPlan(cfg *config.Config, sysCtx osadapter.SystemContext, kbStore *kb.S
 	return p
 }
 
+func resolveSafeDefaultRoot(cfg *config.Config, sysCtx osadapter.SystemContext, guard *security.PathGuard, candidate string) string {
+	if candidate != "" {
+		return candidate
+	}
+	if _, _, err := guard.ValidatePath(sysCtx.HomeDir, false); err == nil {
+		return sysCtx.HomeDir
+	}
+	if len(cfg.Security.AllowedRoots) > 0 {
+		return cfg.Security.AllowedRoots[0]
+	}
+	return sysCtx.HomeDir
+}
+
+func expandHome(p, home string) string {
+	p = strings.TrimSpace(p)
+	if p == "~" {
+		return home
+	}
+	if strings.HasPrefix(p, "~/") {
+		return filepath.Join(home, p[2:])
+	}
+	return p
+}
+
 func (p *Plan) finalizeHash() {
 	hashInput := struct {
-		PlanID         string            `json:"plan_id"`
-		ActionID       string            `json:"action_id"`
+		PlanID         string             `json:"plan_id"`
+		ActionID       string             `json:"action_id"`
 		RiskLevel      security.RiskLevel `json:"risk_level"`
-		Params         map[string]string `json:"params"`
-		Steps          []ExecutionStep   `json:"steps"`
-		RequiresPriv   bool              `json:"requires_privilege"`
-		RequiresPhrase bool              `json:"requires_phrase"`
+		Params         map[string]string  `json:"params"`
+		Steps          []ExecutionStep    `json:"steps"`
+		RequiresPriv   bool               `json:"requires_privilege"`
+		RequiresPhrase bool               `json:"requires_phrase"`
 	}{
 		PlanID:         p.PlanID,
 		ActionID:       p.ActionID,
