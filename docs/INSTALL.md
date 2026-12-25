@@ -7,6 +7,29 @@ This guide covers step-by-step installation, offline model setup, execution (CLI
 
 ---
 
+## Automated Zero-to-100 Scripts (Recommended)
+
+| OS | Script | Command (with optional offline AI) |
+| --- | --- | --- |
+| **Arch Linux** | [`scripts/setup-arch.sh`](../scripts/setup-arch.sh) | `bash scripts/setup-arch.sh --with-ai` *(add `--pkgbuild` for native Arch package)* |
+| **Ubuntu 22.04 / 24.04** | [`scripts/setup-ubuntu.sh`](../scripts/setup-ubuntu.sh) | `bash scripts/setup-ubuntu.sh --with-ai` *(auto-installs Go 1.24+)* |
+| **Windows 10 / 11 (WSL2)** | [`scripts/setup-windows-wsl.ps1`](../scripts/setup-windows-wsl.ps1) | `powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows-wsl.ps1 -WithAI` |
+
+**Stop / Cancel / Uninstall (All Linux + WSL2):**
+```bash
+bash scripts/uninstall.sh --stop-only    # Stop running RS/LLM only (keeps install)
+bash scripts/uninstall.sh                # Stop & uninstall binaries (keeps data/models)
+bash scripts/uninstall.sh --purge-data   # Stop, uninstall & delete config, DB, snapshots, models & cache
+```
+**Windows PowerShell:**
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows-wsl.ps1 -StopOnly
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows-wsl.ps1 -Uninstall
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows-wsl.ps1 -Uninstall -PurgeData
+```
+
+---
+
 ## English Guide
 
 ### 1. Arch Linux (Primary Target)

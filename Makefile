@@ -44,7 +44,7 @@ uninstall:
 	./scripts/uninstall.sh
 
 release-check: vet test-race build eval
-	bash -n scripts/build-llama.sh scripts/download-model.sh scripts/install.sh scripts/uninstall.sh
+	bash -n scripts/build-llama.sh scripts/download-model.sh scripts/install.sh scripts/uninstall.sh scripts/setup-arch.sh scripts/setup-ubuntu.sh
 	@echo "Release checks passed!"
 
 clean:

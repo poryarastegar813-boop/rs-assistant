@@ -145,6 +145,41 @@ Full detailed guide with troubleshooting: **[docs/INSTALL.md](docs/INSTALL.md)**
   ```
   Then follow the Ubuntu steps inside WSL2 and run `rs gui --no-open`, opening the printed `http://127.0.0.1:<PORT>/?token=...` URL in Chrome, Edge, or Firefox on Windows.
 
+### Option C — One-Command Zero-to-100 Build & Install Scripts
+
+Add `--with-ai` (or `-WithAI` on Windows) to also compile `llama-server` and download `Qwen3.5-0.8B-Q4_K_M`:
+
+```bash
+# Arch Linux:
+curl -fsSL https://raw.githubusercontent.com/poryarastegar813-boop/rs-assistant/main/scripts/setup-arch.sh | bash -s -- --with-ai
+
+# Ubuntu 22.04 / 24.04 LTS (auto-installs Go 1.24+):
+curl -fsSL https://raw.githubusercontent.com/poryarastegar813-boop/rs-assistant/main/scripts/setup-ubuntu.sh | bash -s -- --with-ai
+```
+
+```powershell
+# Windows 10 / 11 (PowerShell — installs/uses WSL2 Ubuntu-24.04):
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows-wsl.ps1 -WithAI
+```
+
+**Run / Stop / Uninstall:**
+```bash
+# Run:
+rs doctor && rs gui          # Desktop GUI (or: rs gui --no-open on WSL2)
+rs chat                      # Interactive CLI REPL
+rs security-audit            # 0–100 local security audit
+
+# Stop running RS / LLM without uninstalling:
+bash scripts/uninstall.sh --stop-only
+
+# Uninstall (keeps config, history & models):
+bash scripts/uninstall.sh
+
+# Complete uninstall (purges config, DB, snapshots, models & build cache):
+bash scripts/uninstall.sh --purge-data
+# Arch PKGBUILD install: sudo pacman -R rs-assistant
+```
+
 ---
 
 ## 💻 CLI Cheat Sheet

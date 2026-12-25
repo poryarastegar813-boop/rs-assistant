@@ -26,7 +26,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
 
       - name: Verify shell script syntax
-        run: bash -n scripts/build-llama.sh scripts/download-model.sh scripts/install.sh scripts/uninstall.sh
+        run: bash -n scripts/build-llama.sh scripts/download-model.sh scripts/install.sh scripts/uninstall.sh scripts/setup-arch.sh scripts/setup-ubuntu.sh
 
       - name: Vet Go codebase
         run: go vet ./...
