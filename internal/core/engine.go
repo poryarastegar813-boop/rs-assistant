@@ -189,6 +189,15 @@ func (e *Engine) Analyze(ctx context.Context, rawInput string, autoRunReadOnly b
 
 // ExecutePlan executes a previously generated plan with explicit approval verification.
 func (e *Engine) ExecutePlan(ctx context.Context, planID string, approved bool, phrase string, suppliedToken *security.ApprovalToken) executor.Result {
+	return e.ExecutePlanWithOptions(ctx, planID, executor.ExecOptions{
+		Approved:           approved,
+		ConfirmationPhrase: phrase,
+		Token:              suppliedToken,
+	})
+}
+
+// ExecutePlanWithOptions executes a plan with explicit confirmation and optional real terminal / interactive TTY mode.
+func (e *Engine) ExecutePlanWithOptions(ctx context.Context, planID string, opts executor.ExecOptions) executor.Result {
 	e.mu.RLock()
 	plan, ok := e.pendingPlans[planID]
 	execEngine := e.exec
@@ -201,17 +210,11 @@ func (e *Engine) ExecutePlan(ctx context.Context, planID string, approved bool, 
 			Error:    "Plan not found or expired. Please re-analyze your request.",
 		}
 	}
-	tok := suppliedToken
-	if tok == nil {
-		tok = plan.ApprovalToken
+	if opts.Token == nil {
+		opts.Token = plan.ApprovalToken
 	}
-	res := execEngine.Execute(ctx, plan, executor.ExecOptions{
-		Approved:           approved,
-		ConfirmationPhrase: phrase,
-		Token:              tok,
-	})
+	res := execEngine.Execute(ctx, plan, opts)
 	if res.Success || res.ExitCode == 3 {
-		// Remove consumed/blocked plan from pending table.
 		e.mu.Lock()
 		delete(e.pendingPlans, planID)
 		e.mu.Unlock()

@@ -147,7 +147,11 @@ func runAsk(ctx context.Context, engine *core.Engine, args []string) {
 					typed, _ = bufio.NewReader(os.Stdin).ReadString('\n')
 					typed = strings.TrimSpace(typed)
 				}
-				res := engine.ExecutePlan(ctx, resp.Plan.PlanID, true, typed, nil)
+				res := engine.ExecutePlanWithOptions(ctx, resp.Plan.PlanID, executor.ExecOptions{
+					Approved:           true,
+					ConfirmationPhrase: typed,
+					Interactive:        true,
+				})
 				printResult(res)
 				os.Exit(res.ExitCode)
 			}
@@ -506,7 +510,11 @@ func runChat(ctx context.Context, engine *core.Engine, args []string) {
 						typed = strings.TrimSpace(scanner.Text())
 					}
 				}
-				res := engine.ExecutePlan(ctx, resp.Plan.PlanID, true, typed, nil)
+				res := engine.ExecutePlanWithOptions(ctx, resp.Plan.PlanID, executor.ExecOptions{
+					Approved:           true,
+					ConfirmationPhrase: typed,
+					Interactive:        true,
+				})
 				printResult(res)
 			} else {
 				fmt.Println("Cancelled. No changes made.")

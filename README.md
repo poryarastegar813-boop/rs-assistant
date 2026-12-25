@@ -4,7 +4,7 @@
 
 <br />
 
-[![Release v0.3.0](https://img.shields.io/github/v/release/poryarastegar813-boop/rs-assistant?style=for-the-badge&color=6366f1)](https://github.com/poryarastegar813-boop/rs-assistant/releases/latest)
+[![Release v0.4.0](https://img.shields.io/github/v/release/poryarastegar813-boop/rs-assistant?style=for-the-badge&color=6366f1)](https://github.com/poryarastegar813-boop/rs-assistant/releases/latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/poryarastegar813-boop/rs-assistant/ci.yml?style=for-the-badge&label=CI&color=10b981)](https://github.com/poryarastegar813-boop/rs-assistant/actions)
 [![Go 1.24+](https://img.shields.io/badge/Go-1.24%2B-00ADD8?style=for-the-badge&logo=go&logoColor=white)](https://go.dev/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-8b5cf6?style=for-the-badge)](LICENSE)
@@ -21,7 +21,7 @@
 
 ## 📸 Visual Showcase
 
-> Every screenshot below is captured live from the real running **RS v0.3.0** desktop GUI — zero mockups, zero external CDNs, bundled offline **Vazirmatn** Persian/Latin fonts.
+> Every screenshot below is captured live from the real running **RS v0.4.0** desktop GUI — zero mockups, zero external CDNs, bundled offline **Vazirmatn** Persian/Latin fonts.
 
 <table>
   <tr>
@@ -62,7 +62,8 @@
 
 **RS** is a fast, secure, fully offline open-source assistant for Linux (optimized first for **Arch Linux**, with declarative profiles for **Debian/Ubuntu**, **Fedora**, and custom distros). It understands natural-language **Persian (FA)** and **English (EN)** requests, detects live OS/hardware context, builds structured typed action plans, and **never mutates your system without explicit user confirmation** — with **zero direct shell execution (`/bin/sh -c`)**.
 
-### ✨ What Makes RS v0.3.0 Special
+### ✨ What Makes RS v0.4.0 Special
+- **Real Compact Terminal Window Execution (`96×28`)** — approving any command in the GUI opens a real, compact terminal emulator window (`kitty`, `alacritty`, `konsole`, `gnome-terminal`, `xfce4-terminal`, `wezterm`, `foot`, `tilix`, `xterm`, or `wt.exe` on WSL2) with native `sudo` password prompt, live colored output, and automatic self-cleaning runner script (`allow_privilege_action=true` by default!).
 - **31 Typed Zero-Shell Actions** — packages, files (`os.Root`), largest-file scanner, package cache sizing, Wi-Fi/DNS/ports/active connections, `systemd` startup & failed services, `journalctl` errors, battery/thermals, live `/proc` processes, error KB analysis, and local AI chat.
 - **Local Security Posture Auditor (`rs security-audit` / `/audit`)** — pure-Go read-only check producing a weighted **0–100 score (Grade A–D)** across kernel hardening (`ASLR`, `kptr_restrict`, `dmesg_restrict`, `rp_filter`), `~/.ssh` & RS config permissions, non-loopback listening TCP ports, SSH `PermitRootLogin`, offline mode, and RS's SHA-256 audit hash chain.
 - **Hybrid Two-Tier AI Engine (`< 540 MB` Total Footprint)**
@@ -102,10 +103,10 @@ flowchart LR
 
 ### Option A — Prebuilt Linux `amd64` Release Binary (Fastest)
 ```bash
-curl -LO https://github.com/poryarastegar813-boop/rs-assistant/releases/download/v0.3.0/rs-v0.3.0-linux-amd64.tar.gz
-curl -LO https://github.com/poryarastegar813-boop/rs-assistant/releases/download/v0.3.0/SHA256SUMS
+curl -LO https://github.com/poryarastegar813-boop/rs-assistant/releases/download/v0.4.0/rs-v0.4.0-linux-amd64.tar.gz
+curl -LO https://github.com/poryarastegar813-boop/rs-assistant/releases/download/v0.4.0/SHA256SUMS
 sha256sum --ignore-missing -c SHA256SUMS
-tar -xzf rs-v0.3.0-linux-amd64.tar.gz && cd rs-v0.3.0-linux-amd64
+tar -xzf rs-v0.4.0-linux-amd64.tar.gz && cd rs-v0.4.0-linux-amd64
 mkdir -p ~/.local/bin ~/.local/share/rs/bin ~/.local/share/rs/models
 install -m 755 rs ~/.local/bin/rs
 install -m 755 llama-server ~/.local/share/rs/bin/llama-server
@@ -228,7 +229,7 @@ Full reproducible report: **[docs/BENCHMARKS.md](docs/BENCHMARKS.md)** · Indepe
 
 **RS** یک دستیار هوشمند محلی، کاملاً آفلاین، فوق‌سریع و متن‌باز برای لینوکس (بهینه‌شده برای **Arch Linux** همراه با پشتیبانی توسعه‌پذیر از **Ubuntu/Debian** و **Fedora**) است که درخواست‌های **فارسی و انگلیسی** را درک می‌کند، وضعیت زنده سیستم را می‌سنجد و بدون اجرای مستقیم `shell` و فقط پس از **تأیید صریح کاربر** عملیات را انجام می‌دهد.
 
-### مهم‌ترین قابلیت‌های نسخه **v0.3.0**
+### مهم‌ترین قابلیت‌های نسخه **v0.4.0**
 - **۳۱ عملیات واقعی و ایمن (Zero Shell):** مدیریت بسته‌ها، کش مدیر بسته، اسکن بزرگ‌ترین فایل‌های دیسک (`os.Root`)، پروسس‌های زنده `/proc`، پورت‌های باز، اتصالات فعال، DNS، عیب‌یابی وای‌فای، سرویس‌های استارتاپ و خراب، باتری و دما، لاگ خطاهای `journalctl` و گفت‌وگوی هوشمند آفلاین.
 - **ممیزی امنیتی محلی (`rs security-audit` / `/audit`):** امتیازدهی **۰ تا ۱۰۰ (Grade A–D)** روی سخت‌سازی کرنل (`ASLR`, `kptr_restrict`, `dmesg_restrict`, `rp_filter`)، مجوز `~/.ssh` و فایل تنظیمات RS، پورت‌های عمومی TCP، سیاست SSH و زنجیره هش ممیزی `SHA-256`.
 - **موتور هوشمند ترکیبی (`~537 MB` حجم کل):** مسیر سریع قطعی بدون مدل (`0.028 ms`) + مدل محلی تنبل **`Qwen3.5-0.8B-Q4_K_M`** روی CPU (تخلیه خودکار به `0 MB` رم در بیکاری) + **۸ راهنمای آفلاین تأییدشده** برای جلوگیری از توهم مدل کوچک.
@@ -237,7 +238,7 @@ Full reproducible report: **[docs/BENCHMARKS.md](docs/BENCHMARKS.md)** · Indepe
 
 ### نصب و کامپایل کامل صفر تا صد (Arch Linux / Ubuntu / Windows WSL2)
 
-- **دانلود باینری آماده `v0.3.0` (`linux-amd64`):** [صفحه Releases](https://github.com/poryarastegar813-boop/rs-assistant/releases/tag/v0.3.0) (شامل `rs-v0.3.0-linux-amd64.tar.gz`، `rs-linux-amd64`، `llama-server-linux-amd64` و `SHA256SUMS`).
+- **دانلود باینری آماده `v0.4.0` (`linux-amd64`):** [صفحه Releases](https://github.com/poryarastegar813-boop/rs-assistant/releases/tag/v0.4.0) (شامل `rs-v0.4.0-linux-amd64.tar.gz`، `rs-linux-amd64`، `llama-server-linux-amd64` و `SHA256SUMS`).
 - **راهنمای کامل قدم‌به‌قدم:** **[docs/INSTALL.md](docs/INSTALL.md)**.
 
 #### Arch Linux

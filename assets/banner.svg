@@ -52,7 +52,7 @@
   <!-- Version eyebrow pill -->
   <rect x="234" y="84" width="218" height="30" rx="15" fill="rgba(99,102,241,0.16)" stroke="rgba(129,140,248,0.45)"/>
   <circle cx="252" cy="99" r="4" fill="#10b981"/>
-  <text x="266" y="104" font-family="ui-monospace, SFMono-Regular, monospace" font-weight="700" font-size="13" fill="#c7d2fe">v0.3.0 · OFFLINE-FIRST</text>
+  <text x="266" y="104" font-family="ui-monospace, SFMono-Regular, monospace" font-weight="700" font-size="13" fill="#c7d2fe">v0.4.0 · REAL EXECUTION</text>
 
   <!-- Main Title -->
   <text x="234" y="168" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="800" font-size="54" fill="url(#titleGrad)" letter-spacing="-1.2">RS Local AI Assistant</text>

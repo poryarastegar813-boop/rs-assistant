@@ -13,7 +13,7 @@ import (
 )
 
 // Version is the semantic version of RS.
-const Version = "0.3.0"
+const Version = "0.4.0"
 
 // SecurityProfile controls non-overrideable operational boundaries.
 type SecurityProfile string
@@ -39,19 +39,21 @@ type ModelConfig struct {
 	RequestTimeout  int    `json:"request_timeout_sec"`
 }
 
-// SecurityConfig defines defense-in-depth runtime limits.
+// SecurityConfig defines practical runtime limits and execution preferences.
 type SecurityConfig struct {
-	Profile              SecurityProfile `json:"profile"`
-	AllowPrivilegeAction bool            `json:"allow_privilege_action"`
-	AllowedRoots         []string        `json:"allowed_roots"`
-	CommandTimeoutSec    int             `json:"command_timeout_sec"`
-	MaxOutputBytes       int             `json:"max_output_bytes"`
-	ApprovalTTLSec       int             `json:"approval_ttl_sec"`
-	MaxInjectionsBeforeLock int          `json:"max_injections_before_lock"`
-	TelemetryEnabled     bool            `json:"telemetry_enabled"` // MUST always remain false
-	OfflineOnly          bool            `json:"offline_only"`
-	RedactSecrets        bool            `json:"redact_secrets"`
-	SigningKeyHex        string          `json:"signing_key_hex"`
+	Profile                 SecurityProfile `json:"profile"`
+	AllowPrivilegeAction    bool            `json:"allow_privilege_action"`
+	OpenTerminalOnApprove   bool            `json:"open_terminal_on_approve"`
+	RequirePhraseHighRisk   bool            `json:"require_phrase_high_risk"`
+	AllowedRoots            []string        `json:"allowed_roots"`
+	CommandTimeoutSec       int             `json:"command_timeout_sec"`
+	MaxOutputBytes          int             `json:"max_output_bytes"`
+	ApprovalTTLSec          int             `json:"approval_ttl_sec"`
+	MaxInjectionsBeforeLock int             `json:"max_injections_before_lock"`
+	TelemetryEnabled        bool            `json:"telemetry_enabled"` // MUST always remain false
+	OfflineOnly             bool            `json:"offline_only"`
+	RedactSecrets           bool            `json:"redact_secrets"`
+	SigningKeyHex           string          `json:"signing_key_hex"`
 }
 
 // Config is the root configuration persisted at ~/.config/rs/config.json.
@@ -99,6 +101,9 @@ func Default() *Config {
 		allowedRoots = append(allowedRoots, home)
 	}
 	allowedRoots = append(allowedRoots, "/tmp")
+	if fi, err := os.Stat("/mnt"); err == nil && fi.IsDir() {
+		allowedRoots = append(allowedRoots, "/mnt")
+	}
 
 	threads := runtime.NumCPU() / 2
 	if threads < 2 {
@@ -128,9 +133,11 @@ func Default() *Config {
 		},
 		Security: SecurityConfig{
 			Profile:                 ProfileBalanced,
-			AllowPrivilegeAction:    false,
+			AllowPrivilegeAction:    true,  // Enabled so approved commands actually execute in terminal
+			OpenTerminalOnApprove:   true,  // Open compact real terminal window on GUI approval
+			RequirePhraseHighRisk:   false, // Practical 1-click confirmation by default (ON in paranoid mode)
 			AllowedRoots:            allowedRoots,
-			CommandTimeoutSec:       30,
+			CommandTimeoutSec:       60,
 			MaxOutputBytes:          256 * 1024, // 256 KiB cap prevents DoS
 			ApprovalTTLSec:          300,        // 5 minutes
 			MaxInjectionsBeforeLock: 3,

@@ -215,14 +215,14 @@ func BuildPlan(cfg *config.Config, sysCtx osadapter.SystemContext, kbStore *kb.S
 		}
 		p.RiskLevel = security.RiskHigh
 		p.RequiresApproval = true
-		p.RequiresPhrase = true
+		p.RequiresPhrase = cfg.Security.RequirePhraseHighRisk || cfg.Security.Profile == config.ProfileParanoid
 		p.RequiresPrivilege = reqRoot && !sysCtx.IsRoot
 		p.GoalEN = fmt.Sprintf("Remove package '%s' via %s", pkg, sysCtx.PackageManager)
 		p.GoalFA = fmt.Sprintf("حذف بسته «%s» با مدیر بسته %s", pkg, sysCtx.PackageManager)
 		p.ChangesEN = fmt.Sprintf("Uninstalls package '%s' (and unused dependencies on Arch).", pkg)
 		p.ChangesFA = fmt.Sprintf("بسته «%s» را از سیستم حذف می‌کند.", pkg)
-		p.ConsequencesEN = "Dependent apps or configs may stop working. High-risk typed confirmation required."
-		p.ConsequencesFA = "برنامه‌های وابسته ممکن است از کار بیفتند. نیازمند تأیید متنی صریح است."
+		p.ConsequencesEN = "Dependent apps or configs may stop working. Please confirm before running."
+		p.ConsequencesFA = "برنامه‌های وابسته ممکن است از کار بیفتند. پیش از اجرا تأیید کنید."
 		p.Steps = []ExecutionStep{{
 			Kind: "command", Bin: bin, Args: args, RequiresRoot: reqRoot,
 			DisplayCmd: formatCmd(bin, args, reqRoot && !sysCtx.IsRoot),
@@ -433,14 +433,14 @@ func BuildPlan(cfg *config.Config, sysCtx osadapter.SystemContext, kbStore *kb.S
 		p.Params["resolved_path"] = resolved
 		p.RiskLevel = security.RiskHigh
 		p.RequiresApproval = true
-		p.RequiresPhrase = true
+		p.RequiresPhrase = cfg.Security.RequirePhraseHighRisk || cfg.Security.Profile == config.ProfileParanoid
 		p.AffectedPaths = []string{resolved}
 		p.GoalEN = fmt.Sprintf("Delete file %s (with SHA-256 rollback backup)", resolved)
 		p.GoalFA = fmt.Sprintf("حذف فایل %s (همراه با نسخه پشتیبان بازیابی)", resolved)
 		p.ChangesEN = "Creates a verified backup snapshot, then removes the single regular file."
 		p.ChangesFA = "ابتدا نسخه پشتیبان ذخیره شده و سپس فایل حذف می‌شود."
-		p.ConsequencesEN = "High-risk operation; requires typed confirmation (CONFIRM / تأیید)."
-		p.ConsequencesFA = "عملیات پرخطر؛ نیازمند تأیید متنی صریح است."
+		p.ConsequencesEN = "Creates a rollback snapshot so you can restore the file afterward."
+		p.ConsequencesFA = "ابتدا نسخه پشتیبان تهیه می‌شود تا امکان بازگردانی وجود داشته باشد."
 		p.Steps = []ExecutionStep{{
 			Kind: "builtin", BuiltinName: "file_delete",
 			DisplayCmd: fmt.Sprintf("rs builtin file.delete --path %s", resolved),

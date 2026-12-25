@@ -17,6 +17,7 @@ import (
 
 	"github.com/rs-assistant/rs/internal/config"
 	"github.com/rs-assistant/rs/internal/core"
+	"github.com/rs-assistant/rs/internal/executor"
 )
 
 //go:embed all:web
@@ -301,15 +302,20 @@ func (s *Server) handleExecute(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		PlanID   string `json:"plan_id"`
-		Approved bool   `json:"approved"`
-		Phrase   string `json:"phrase"`
+		PlanID       string `json:"plan_id"`
+		Approved     bool   `json:"approved"`
+		Phrase       string `json:"phrase"`
+		OpenTerminal bool   `json:"open_terminal"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16*1024)).Decode(&req); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
 	}
-	res := s.engine.ExecutePlan(r.Context(), req.PlanID, req.Approved, req.Phrase, nil)
+	res := s.engine.ExecutePlanWithOptions(r.Context(), req.PlanID, executor.ExecOptions{
+		Approved:           req.Approved,
+		ConfirmationPhrase: req.Phrase,
+		OpenTerminal:       req.OpenTerminal,
+	})
 	writeJSON(w, http.StatusOK, res)
 }
 

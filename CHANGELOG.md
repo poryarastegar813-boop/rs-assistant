@@ -2,6 +2,19 @@
 
 All notable changes to **RS** are documented in this file.
 
+## [0.4.0] - 2026-12-25
+
+### Changed / Added — Real Execution Edition
+- **Real Compact Terminal Window Launcher (`internal/executor/terminal.go`):** Approving a command in the GUI now opens a real, compact terminal emulator window (`96×28`) running the exact approved command interactively (native `sudo` password prompt, live colored `pacman`/`apt` output, exit code banner, self-cleaning `0700` script). Auto-detects `kitty`, `alacritty`, `konsole`, `gnome-terminal`, `xfce4-terminal`, `wezterm`, `foot`, `tilix`, `mate-terminal`, `lxterminal`, `xterm`, and Windows Terminal (`wt.exe` on WSL2).
+- **Direct 1-Click `Run in Terminal` Button on Plan Cards:** Execute any command plan directly inside a real compact terminal window from the chat UI, plus live `TERMINAL LIVE · <app> · PID <pid>` status badge.
+- **Native Interactive CLI TTY Execution (`ExecOptions.Interactive`):** `rs ask` and `rs chat` attach `stdin`/`stdout`/`stderr` directly for `sudo` commands instead of failing with `sudo -n: a password is required`.
+- **Practical Defaults (Zero "Simulation" Friction):**
+  - `allow_privilege_action` now defaults to **`true`** (approved `sudo` commands actually run!).
+  - `open_terminal_on_approve` defaults to **`true`** (toggleable in Approval Modal & Security Settings).
+  - `require_phrase_high_risk` defaults to **`false`** (1-click confirmation by default; forced `CONFIRM` phrase remains available via toggle or `Paranoid` profile).
+  - Automatically includes `/mnt` in default `allowed_roots` when present (WSL2 Windows drive access out of the box).
+- **Graceful Headless Fallback:** If no graphical terminal emulator or display server exists, RS transparently falls back to direct execution with a clear tip.
+
 ## [0.3.0] - 2026-12-25
 
 ### Added

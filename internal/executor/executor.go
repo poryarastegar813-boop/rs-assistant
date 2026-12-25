@@ -24,25 +24,30 @@ import (
 	"github.com/rs-assistant/rs/internal/security"
 )
 
-// ExecOptions carries explicit user confirmation metadata.
+// ExecOptions carries explicit user confirmation metadata and execution mode.
 type ExecOptions struct {
 	Approved           bool
 	ConfirmationPhrase string
 	Token              *security.ApprovalToken
+	OpenTerminal       bool // Launch approved external command(s) in a compact real terminal window
+	Interactive        bool // Attach stdin/stdout/stderr directly (used by CLI TTY for real sudo password prompt)
 }
 
 // Result summarizes the outcome of executing an approved RS Plan.
 type Result struct {
-	PlanID     string `json:"plan_id"`
-	ActionID   string `json:"action_id"`
-	Success    bool   `json:"success"`
-	ExitCode   int    `json:"exit_code"`
-	Stdout     string `json:"stdout"`
-	Stderr     string `json:"stderr"`
-	DurationMS int64  `json:"duration_ms"`
-	SnapshotID string `json:"snapshot_id,omitempty"`
-	Error      string `json:"error,omitempty"`
-	Redacted   int    `json:"redacted_count,omitempty"`
+	PlanID           string `json:"plan_id"`
+	ActionID         string `json:"action_id"`
+	Success          bool   `json:"success"`
+	ExitCode         int    `json:"exit_code"`
+	Stdout           string `json:"stdout"`
+	Stderr           string `json:"stderr"`
+	DurationMS       int64  `json:"duration_ms"`
+	SnapshotID       string `json:"snapshot_id,omitempty"`
+	Error            string `json:"error,omitempty"`
+	Redacted         int    `json:"redacted_count,omitempty"`
+	TerminalLaunched bool   `json:"terminal_launched,omitempty"`
+	TerminalApp      string `json:"terminal_app,omitempty"`
+	TerminalPID      int    `json:"terminal_pid,omitempty"`
 }
 
 // Executor executes validated plans without ever invoking a shell interpreter.
@@ -131,11 +136,49 @@ func (e *Executor) Execute(ctx context.Context, plan planner.Plan, opts ExecOpti
 		}
 	}
 
+	// When approved from GUI with OpenTerminal=true, launch a real compact terminal window (96x28)
+	// so sudo password prompts, pacman/apt progress bars, and live output work natively.
+	if opts.OpenTerminal {
+		hasCmd := false
+		for _, s := range plan.Steps {
+			if s.Kind == "command" {
+				hasCmd = true
+				break
+			}
+		}
+		if hasCmd {
+			launched, err := LaunchTerminalForPlan(plan)
+			if err == nil {
+				res.Success = true
+				res.ExitCode = 0
+				res.TerminalLaunched = true
+				res.TerminalApp = launched.App
+				res.TerminalPID = launched.PID
+				res.DurationMS = time.Since(start).Milliseconds()
+				res.Stdout = fmt.Sprintf("Opened real terminal window (%s, PID %d) and started:\n", launched.App, launched.PID)
+				for _, s := range plan.Steps {
+					if s.Kind == "command" {
+						res.Stdout += "  " + s.DisplayCmd + "\n"
+					}
+				}
+				_, _ = e.store.AppendAudit("execute_terminal", plan.ActionID, plan.PlanID, string(plan.RiskLevel), "ok",
+					fmt.Sprintf("Launched %s (PID %d): %s", launched.App, launched.PID, plan.GoalEN),
+					map[string]any{"terminal_app": launched.App, "terminal_pid": launched.PID})
+				return res
+			}
+			// No graphical terminal found (e.g. headless server) — fall back transparently to direct execution.
+			res.Stderr = fmt.Sprintf("[note] Could not open GUI terminal (%v); falling back to inline execution.\n", err)
+		}
+	}
+
 	timeout := time.Duration(max(e.cfg.Security.CommandTimeoutSec, 5)) * time.Second
 	execCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
 	var outBuf, errBuf strings.Builder
+	if res.Stderr != "" {
+		errBuf.WriteString(res.Stderr)
+	}
 	exitCode := 0
 	var execErr error
 
@@ -167,7 +210,7 @@ func (e *Executor) Execute(ctx context.Context, plan planner.Plan, opts ExecOpti
 			args := step.Args
 			if step.RequiresRoot && os.Geteuid() != 0 {
 				if !e.cfg.Security.AllowPrivilegeAction {
-					execErr = fmt.Errorf("privilege elevation is disabled by policy; review and run manually: %s", step.DisplayCmd)
+					execErr = fmt.Errorf("privilege elevation is disabled in RS Settings; enable it or run manually: %s", step.DisplayCmd)
 					exitCode = 3
 					errBuf.WriteString(execErr.Error())
 					break
@@ -179,15 +222,40 @@ func (e *Executor) Execute(ctx context.Context, plan planner.Plan, opts ExecOpti
 					errBuf.WriteString(execErr.Error())
 					break
 				}
-				// Safe non-interactive privilege wrapper (fails cleanly rather than hanging).
 				bin = sudoPath
-				args = append([]string{"-n", step.Bin}, step.Args...)
+				if opts.Interactive {
+					args = append([]string{step.Bin}, step.Args...)
+				} else {
+					args = append([]string{"-n", step.Bin}, step.Args...)
+				}
+			}
+			if opts.Interactive {
+				cmd := exec.CommandContext(ctx, bin, args...)
+				cmd.Stdin = os.Stdin
+				cmd.Stdout = os.Stdout
+				cmd.Stderr = os.Stderr
+				runErr := cmd.Run()
+				if runErr != nil {
+					var ee *exec.ExitError
+					if errors.As(runErr, &ee) {
+						exitCode = ee.ExitCode()
+					} else {
+						exitCode = 1
+					}
+					execErr = runErr
+					break
+				}
+				exitCode = 0
+				continue
 			}
 			stdout, stderr, code, err := e.runArgv(execCtx, bin, args)
 			outBuf.WriteString(stdout)
 			errBuf.WriteString(stderr)
 			exitCode = code
 			if err != nil {
+				if strings.Contains(stderr, "password is required") {
+					errBuf.WriteString(fmt.Sprintf("\nTip: Click 'Run in Terminal' (or run `rs ask` in a real terminal) to enter your sudo password interactively for:\n  %s\n", step.DisplayCmd))
+				}
 				execErr = err
 				break
 			}

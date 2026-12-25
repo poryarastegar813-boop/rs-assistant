@@ -41,7 +41,7 @@ def main():
                 break
         if not url:
             raise RuntimeError("RS GUI did not print bootstrap URL")
-        print("Testing RS v0.3.0 GUI at:", url)
+        print("Testing RS v0.4.0 GUI at:", url)
 
         launch_kwargs = {"args": ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"]}
         chrome_path = find_browser()
@@ -78,16 +78,17 @@ def main():
             assert "Score:" in page.inner_text(".result-pre"), "Expected live security audit output"
             print("OK: /audit slash command verified!")
 
-            # 3. Mutating action -> inline Plan card -> explicit Approval Modal
+            # 3. Mutating action -> inline Plan card -> explicit Approval Modal (with real compact terminal option!)
             page.fill("#prompt-input", "فایرفاکس را نصب کن")
             page.click("#btn-send")
             page.wait_for_timeout(500)
-            page.click(".plan-btns .btn-danger")
+            page.locator(".plan-btns .btn-emerald").last.click()
             page.wait_for_timeout(300)
             assert "PlanHash" in page.inner_text("#modal-body"), "Expected SHA-256 PlanHash in modal"
+            assert page.is_checked("#modal-open-terminal"), "Expected compact terminal option checked by default"
             page.screenshot(path=str(OUT_DIR / "approval-modal.png"))
             page.click("#btn-modal-cancel")
-            print("OK: Explicit Approval Modal captured!")
+            print("OK: Approval Modal with real compact terminal launcher verified!")
 
             # 4. Command Palette (Ctrl+K)
             page.keyboard.press("Control+k")

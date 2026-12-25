@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RS v0.3.0 — Offline Local AI Assistant</title>
+  <title>RS v0.4.0 — Offline Local AI Assistant</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='50%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' font-family='sans-serif' font-weight='800' font-size='26' fill='white' text-anchor='middle' dominant-baseline='middle'%3ERS%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -16,7 +16,7 @@
       <div class="brand">
         <div class="brand-orb">RS</div>
         <div class="brand-meta">
-          <div class="brand-name">RS Assistant <span class="ver-pill" dir="ltr">v0.3</span></div>
+          <div class="brand-name">RS Assistant <span class="ver-pill" dir="ltr">v0.4</span></div>
           <div class="brand-sub" data-i18n="brand_sub">دستیار هوشمند آفلاین</div>
         </div>
       </div>
@@ -317,7 +317,9 @@
               </select>
             </label>
             <label><span data-i18n="lbl_timeout">محدودیت زمان اجرا (ثانیه)</span><input type="number" class="input" id="cfg-cmd-timeout" min="1" max="300"></label>
-            <label class="switch-row"><input type="checkbox" id="cfg-allow-priv"><span data-i18n="lbl_allow_priv">اجازه اجرای مدیریت‌شده با sudo</span></label>
+            <label class="switch-row"><input type="checkbox" id="cfg-allow-priv"><span data-i18n="lbl_allow_priv">اجازه اجرای واقعی دستورات با sudo</span></label>
+            <label class="switch-row"><input type="checkbox" id="cfg-open-term"><span data-i18n="lbl_open_term">باز کردن پنجره ترمینال کوچک واقعی پس از تأیید</span></label>
+            <label class="switch-row"><input type="checkbox" id="cfg-req-phrase"><span data-i18n="lbl_req_phrase">الزام تایپ عبارت CONFIRM برای حذف</span></label>
             <label class="switch-row"><input type="checkbox" id="cfg-redact"><span data-i18n="lbl_redact">پنهان‌سازی خودکار اسرار و توکن‌ها</span></label>
             <label class="span-2"><span data-i18n="lbl_roots">مسیرهای مجاز فایل (یک مسیر در هر خط)</span><textarea class="input" id="cfg-allowed-roots" rows="3" dir="ltr"></textarea></label>
             <div class="form-actions">
@@ -376,13 +378,17 @@
         <span class="badge" id="modal-risk">MEDIUM</span>
       </div>
       <div class="modal-body" id="modal-body"></div>
+      <label class="switch-row" id="modal-term-wrap" style="margin-top:12px;font-size:12.5px">
+        <input type="checkbox" id="modal-open-terminal" checked>
+        <span data-i18n="modal_open_term">باز کردن پنجره ترمینال کوچک واقعی (96×28) برای اجرا و ورود رمز sudo</span>
+      </label>
       <div class="modal-phrase hidden" id="modal-phrase-wrap">
         <label data-i18n="modal_phrase_lbl">برای تأیید عملیات پرخطر، عبارت <code>CONFIRM</code> یا <code>تأیید</code> را بنویسید:</label>
         <input type="text" id="modal-phrase-input" class="input" autocomplete="off">
       </div>
       <div class="modal-foot">
         <button class="btn btn-ghost" id="btn-modal-cancel" data-i18n="btn_cancel">انصراف</button>
-        <button class="btn btn-danger" id="btn-modal-confirm" data-i18n="btn_confirm">تأیید و اجرا</button>
+        <button class="btn btn-emerald" id="btn-modal-confirm" data-i18n="btn_confirm">تأیید و اجرا</button>
       </div>
     </div>
   </div>

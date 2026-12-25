@@ -54,9 +54,13 @@
       kb_actions: "عملیات ثبت‌شده و اعتبارسنجی‌شده (Allowlist)",
       kb_guides: "راهنماهای تأییدشده آفلاین (کلیک برای نمایش در چت)",
       kb_errors: "امضاهای خطای شناخته‌شده لینوکس",
-      modal_title: "تأیید امنیتی پیش از اجرا",
+      modal_title: "تأیید و اجرای دستور",
+      modal_open_term: "باز کردن پنجره ترمینال کوچک واقعی (96x28) برای اجرا و ورود رمز sudo",
       btn_cancel: "انصراف", btn_confirm: "تأیید و اجرا", btn_save: "ذخیره تنظیمات",
-      btn_approve: "بازبینی و تأیید", btn_run: "اجرای امن", btn_rollback: "بازگردانی (Rollback)",
+      btn_approve: "تأیید و اجرا", btn_run: "اجرا", btn_open_term: "اجرا در ترمینال", btn_rollback: "بازگردانی (Rollback)",
+      lbl_allow_priv: "اجازه اجرای واقعی دستورات با sudo",
+      lbl_open_term: "باز کردن پنجره ترمینال کوچک واقعی پس از تأیید",
+      lbl_req_phrase: "الزام تایپ عبارت CONFIRM برای حذف",
       toggle_lbl: "EN / LTR",
       col_time: "زمان", col_cat: "دسته", col_action: "عملیات", col_risk: "خطر", col_status: "وضعیت", col_summary: "خلاصه",
     },
@@ -112,15 +116,20 @@
       kb_actions: "Registered Typed Actions (Allowlist)",
       kb_guides: "Verified Offline Guides (click to open in chat)",
       kb_errors: "Curated Linux Error Signatures",
-      modal_title: "Security Confirmation Required",
-      btn_cancel: "Cancel", btn_confirm: "Confirm & Execute", btn_save: "Save Settings",
-      btn_approve: "Review & Approve", btn_run: "Execute Safely", btn_rollback: "Rollback Snapshot",
+      modal_title: "Confirm & Execute Command",
+      modal_open_term: "Open compact real terminal window (96×28) for live output & sudo password",
+      btn_cancel: "Cancel", btn_confirm: "Approve & Run", btn_save: "Save Settings",
+      btn_approve: "Approve & Run", btn_run: "Run", btn_open_term: "Run in Terminal", btn_rollback: "Rollback Snapshot",
+      lbl_allow_priv: "Allow real elevated sudo execution",
+      lbl_open_term: "Open compact real terminal window on approval",
+      lbl_req_phrase: "Require typing CONFIRM phrase for deletions",
       toggle_lbl: "FA / RTL",
       col_time: "Time", col_cat: "Category", col_action: "Action", col_risk: "Risk", col_status: "Status", col_summary: "Summary",
     }
   };
 
   let lang = "fa";
+  let openTerminalPref = true;
   let theme = localStorage.getItem("rs_theme") || "dark";
   let currentConvID = "";
   let modalPlan = null;
@@ -307,16 +316,30 @@
     const btnRow = div.querySelector(".plan-btns");
     if (plan.requires_approval) {
       const b = document.createElement("button");
-      b.className = "btn btn-sm btn-danger";
+      b.className = "btn btn-sm btn-emerald";
       b.textContent = I18N[lang].btn_approve;
       b.addEventListener("click", () => openModal(plan, container));
       btnRow.appendChild(b);
+      if ((plan.steps || []).some((s) => s.kind === "command") && !plan.requires_phrase) {
+        const tb = document.createElement("button");
+        tb.className = "btn btn-sm btn-accent";
+        tb.textContent = "⌘ " + I18N[lang].btn_open_term;
+        tb.addEventListener("click", () => runPlanInline(plan.plan_id, true, "", container, true));
+        btnRow.appendChild(tb);
+      }
     } else if (!container.dataset.hasResult) {
       const b = document.createElement("button");
       b.className = "btn btn-sm btn-emerald";
       b.textContent = I18N[lang].btn_run;
-      b.addEventListener("click", () => runPlanInline(plan.plan_id, false, "", container));
+      b.addEventListener("click", () => runPlanInline(plan.plan_id, false, "", container, false));
       btnRow.appendChild(b);
+      if ((plan.steps || []).some((s) => s.kind === "command")) {
+        const tb = document.createElement("button");
+        tb.className = "btn btn-sm btn-ghost";
+        tb.textContent = "⌘ " + I18N[lang].btn_open_term;
+        tb.addEventListener("click", () => runPlanInline(plan.plan_id, false, "", container, true));
+        btnRow.appendChild(tb);
+      }
     }
     container.appendChild(div);
   }
@@ -330,10 +353,13 @@
     if (res.stdout) body += res.stdout;
     if (res.stderr) body += `\n[stderr]\n${res.stderr}`;
     if (res.error && !res.stderr?.includes(res.error)) body += `\n[error]\n${res.error}`;
+    const badgeText = res.terminal_launched
+      ? `TERMINAL LIVE · ${res.terminal_app || "term"}`
+      : `exit ${res.exit_code}`;
     div.innerHTML = `
       <div class="plan-head">
-        <span class="badge ${res.success ? "badge-read_only" : "badge-critical"}">exit ${res.exit_code}</span>
-        <span class="muted" dir="ltr">${res.duration_ms} ms${res.redacted_count ? ` · ${res.redacted_count} redacted` : ""}</span>
+        <span class="badge ${res.success ? "badge-read_only" : "badge-critical"}">${esc(badgeText)}</span>
+        <span class="muted" dir="ltr">${res.duration_ms} ms${res.terminal_pid ? ` · PID ${res.terminal_pid}` : ""}${res.redacted_count ? ` · ${res.redacted_count} redacted` : ""}</span>
       </div>
       <pre class="result-pre">${esc(body.trim() || "(no output)")}</pre>
       <div class="plan-btns"></div>
@@ -430,18 +456,26 @@
       <div class="muted" dir="ltr" style="text-align:start"><strong>SHA-256 PlanHash:</strong> <code>${esc((plan.plan_hash || "").slice(0, 24))}…</code></div>
       <div class="muted"><strong>Privilege:</strong> ${plan.requires_privilege ? "Root/sudo" : "Unprivileged"} · <strong>Paths:</strong> ${esc((plan.affected_paths || []).join(", ") || "—")}</div>
     `;
+    const hasCmd = (plan.steps || []).some((s) => s.kind === "command");
+    $("modal-term-wrap").classList.toggle("hidden", !hasCmd);
+    $("modal-open-terminal").checked = hasCmd && openTerminalPref;
     $("modal-phrase-input").value = "";
     $("modal-phrase-wrap").classList.toggle("hidden", !plan.requires_phrase);
     $("approval-modal").classList.remove("hidden");
   }
 
-  async function runPlanInline(planID, approved, phrase, cardsEl) {
+  async function runPlanInline(planID, approved, phrase, cardsEl, openTerminal = false) {
     try {
       const res = await api("/api/execute", {
         method: "POST",
-        body: JSON.stringify({ plan_id: planID, approved, phrase }),
+        body: JSON.stringify({ plan_id: planID, approved, phrase, open_terminal: !!openTerminal }),
       });
       renderResultCard(res, cardsEl);
+      if (res.terminal_launched) {
+        toast(lang === "fa"
+          ? `پنجره ترمینال ${res.terminal_app} باز شد (PID ${res.terminal_pid})`
+          : `Opened ${res.terminal_app} terminal (PID ${res.terminal_pid})`);
+      }
       $("approval-modal").classList.add("hidden");
       scrollChat();
       loadStatus();
@@ -741,7 +775,10 @@
     $("cfg-qkv").checked = !!cfg.model?.use_quantized_kv;
     $("cfg-sec-profile").value = cfg.security?.profile || "balanced";
     $("cfg-allow-priv").checked = !!cfg.security?.allow_privilege_action;
-    $("cfg-cmd-timeout").value = cfg.security?.command_timeout_sec || 30;
+    $("cfg-open-term").checked = cfg.security?.open_terminal_on_approve !== false;
+    $("cfg-req-phrase").checked = !!cfg.security?.require_phrase_high_risk;
+    openTerminalPref = $("cfg-open-term").checked;
+    $("cfg-cmd-timeout").value = cfg.security?.command_timeout_sec || 60;
     $("cfg-allowed-roots").value = (cfg.security?.allowed_roots || []).join("\n");
     $("cfg-redact").checked = !!cfg.security?.redact_secrets;
   }
@@ -800,7 +837,10 @@
       cur.model.use_quantized_kv = $("cfg-qkv").checked;
       cur.security.profile = $("cfg-sec-profile").value;
       cur.security.allow_privilege_action = $("cfg-allow-priv").checked;
-      cur.security.command_timeout_sec = Number($("cfg-cmd-timeout").value) || 30;
+      cur.security.open_terminal_on_approve = $("cfg-open-term").checked;
+      cur.security.require_phrase_high_risk = $("cfg-req-phrase").checked;
+      openTerminalPref = $("cfg-open-term").checked;
+      cur.security.command_timeout_sec = Number($("cfg-cmd-timeout").value) || 60;
       cur.security.allowed_roots = $("cfg-allowed-roots").value.split("\n").map((s) => s.trim()).filter(Boolean);
       cur.security.redact_secrets = $("cfg-redact").checked;
       await api("/api/settings", { method: "POST", body: JSON.stringify(cur) });
@@ -885,7 +925,13 @@
   $("btn-modal-cancel").addEventListener("click", () => $("approval-modal").classList.add("hidden"));
   $("btn-modal-confirm").addEventListener("click", () => {
     if (!modalPlan) return;
-    runPlanInline(modalPlan.plan.plan_id, true, $("modal-phrase-input").value.trim(), modalPlan.targetCardsEl);
+    runPlanInline(
+      modalPlan.plan.plan_id,
+      true,
+      $("modal-phrase-input").value.trim(),
+      modalPlan.targetCardsEl,
+      $("modal-open-terminal").checked
+    );
   });
   $("btn-verify-chain").addEventListener("click", async () => {
     const el = $("chain-status");

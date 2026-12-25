@@ -60,15 +60,28 @@ func TestEndToEnd_ArchProfileAndApprovalAndRollbackAndAudit(t *testing.T) {
 		t.Fatalf("expected exit=4 without approval, got %+v", unapproved)
 	}
 
-	// 4. High-risk package removal requires typed confirmation phrase.
+	// 4. Practical default allows 1-click confirmation on pkg.remove; Paranoid profile requires typed phrase.
 	rmResp := eng.Analyze(context.Background(), "remove firefox", false)
-	if !rmResp.Plan.RequiresPhrase {
-		t.Fatalf("expected typed confirmation phrase for pkg.remove")
+	if rmResp.Plan.RequiresPhrase {
+		t.Fatalf("expected 1-click confirmation by default (no forced phrase)")
 	}
-	noPhrase := eng.ExecutePlan(context.Background(), rmResp.Plan.PlanID, true, "", nil)
+	paranoidCfg := eng.Config()
+	paranoidCfg.Security.Profile = config.ProfileParanoid
+	if err := eng.UpdateConfig(paranoidCfg); err != nil {
+		t.Fatal(err)
+	}
+	rmParanoid := eng.Analyze(context.Background(), "remove firefox", false)
+	if !rmParanoid.Plan.RequiresPhrase {
+		t.Fatalf("expected typed confirmation phrase in Paranoid mode")
+	}
+	noPhrase := eng.ExecutePlan(context.Background(), rmParanoid.Plan.PlanID, true, "", nil)
 	if noPhrase.Success || noPhrase.ExitCode != 4 {
-		t.Fatalf("expected rejection without confirmation phrase, got %+v", noPhrase)
+		t.Fatalf("expected rejection without confirmation phrase in Paranoid mode, got %+v", noPhrase)
 	}
+	// Restore balanced mode for remaining tests.
+	balancedCfg := eng.Config()
+	balancedCfg.Security.Profile = config.ProfileBalanced
+	_ = eng.UpdateConfig(balancedCfg)
 
 	// 5. Critical system package removal is unconditionally hard-blocked.
 	critResp := eng.Analyze(context.Background(), "remove glibc", false)

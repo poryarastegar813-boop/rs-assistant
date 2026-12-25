@@ -1,6 +1,6 @@
 # Maintainer: RS Open-Source Contributors
 pkgname=rs-assistant
-pkgver=0.3.0
+pkgver=0.4.0
 pkgrel=1
 pkgdesc="Secure offline bilingual (FA/EN) local intelligent assistant for Linux"
 arch=('x86_64')
