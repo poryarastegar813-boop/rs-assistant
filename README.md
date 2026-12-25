@@ -235,9 +235,78 @@ Full reproducible report: **[docs/BENCHMARKS.md](docs/BENCHMARKS.md)** · Indepe
 - **رابط گرافیکی Aurora Glass + ترمینال تعاملی `rs chat`:** دو تم **Obsidian Aurora (تاریک)** و **Arctic Glass (روشن)** با فونت آفلاین **Vazirmatn**، پالت دستورات **`Ctrl+K`**، نمودارهای زنده SVG مصرف RAM و Load، گیج دایره‌ای امتیاز امنیتی، چیپ‌های `/slash`، فیلتر دسته‌بندی پایگاه دانش و خروجی یک‌کلیک **گزارش تشخیصی (`MD` / `JSON`)**.
 - **امنیت لایه‌بندی‌شده:** بدون `/bin/sh -c`، حفاظت `os.Root`، سپر ضد تزریق پرامپت فارسی/انگلیسی، پنهان‌سازی خودکار اسرار، توکن یک‌بارمصرف HMAC-SHA256، لاگ ممیزی زنجیره‌شده `SHA-256` و بازیابی Snapshot (`rs rollback`).
 
-### نصب سریع روی لینوکس و ویندوز (WSL2)
+### نصب و کامپایل کامل صفر تا صد (Arch Linux / Ubuntu / Windows WSL2)
+
 - **دانلود باینری آماده `v0.3.0` (`linux-amd64`):** [صفحه Releases](https://github.com/poryarastegar813-boop/rs-assistant/releases/tag/v0.3.0) (شامل `rs-v0.3.0-linux-amd64.tar.gz`، `rs-linux-amd64`، `llama-server-linux-amd64` و `SHA256SUMS`).
-- **راهنمای کامل قدم‌به‌قدم Arch / Ubuntu / Windows WSL2:** **[docs/INSTALL.md](docs/INSTALL.md)**.
+- **راهنمای کامل قدم‌به‌قدم:** **[docs/INSTALL.md](docs/INSTALL.md)**.
+
+#### Arch Linux
+```bash
+# نصب هسته + رابط گرافیکی + ۳۱ ابزار (بدون دانلود مدل):
+curl -fsSL https://raw.githubusercontent.com/poryarastegar813-boop/rs-assistant/main/scripts/setup-arch.sh | bash
+
+# نصب کامل همراه با کامپایل llama-server و دانلود مدل محلی Qwen3.5-0.8B:
+curl -fsSL https://raw.githubusercontent.com/poryarastegar813-boop/rs-assistant/main/scripts/setup-arch.sh | bash -s -- --with-ai
+
+# نصب به‌صورت بسته بومی Arch (PKGBUILD):
+bash scripts/setup-arch.sh --pkgbuild --with-ai
+```
+
+#### Ubuntu 22.04 / 24.04 LTS (و Debian)
+```bash
+# نصب وابستگی‌ها + Go 1.24+ خودکار + تست + کامپایل + نصب:
+curl -fsSL https://raw.githubusercontent.com/poryarastegar813-boop/rs-assistant/main/scripts/setup-ubuntu.sh | bash
+
+# نصب کامل همراه با هوش مصنوعی آفلاین محلی:
+curl -fsSL https://raw.githubusercontent.com/poryarastegar813-boop/rs-assistant/main/scripts/setup-ubuntu.sh | bash -s -- --with-ai
+```
+
+#### Windows 10 / 11 (PowerShell با WSL2)
+```powershell
+# ابتدا مخزن را کلون یا دانلود کنید، سپس در PowerShell اجرا کنید:
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows-wsl.ps1
+
+# نصب کامل همراه با مدل محلی آفلاین:
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows-wsl.ps1 -WithAI -Model qwen3.5-0.8b
+```
+
+*(گزینه‌های کمکی اسکریپت‌های لینوکس: `--model qwen3.5-2b | qwen3-0.6b | qwen2.5-0.5b`، `--skip-tests`، `--dir <path>` و `--no-path`.)*
+
+### دستورات اجرا بعد از نصب
+```bash
+rs doctor                    # بررسی کامل سیستم، مدل و زنجیره ممیزی
+rs gui                       # اجرای رابط گرافیکی Aurora Glass
+rs gui --no-open             # مناسب WSL2 (لینک توکن‌دار را در مرورگر ویندوز باز کنید)
+rs chat                      # محیط گفت‌وگوی تعاملی داخل ترمینال
+rs security-audit            # ممیزی امنیتی محلی با امتیاز ۰ تا ۱۰۰
+rs report -o rs-report.md    # خروجی گزارش تشخیصی (بدون افشای اسرار)
+rs model verify              # راستی‌آزمایی SHA-256 فایل مدل
+rs model unload              # آزادسازی فوری رم مدل (0 MB)
+```
+
+### دستورات لغو، توقف و حذف کامل بعد از نصب
+
+**Arch Linux و Ubuntu (و داخل WSL2):**
+```bash
+# فقط توقف فرایندهای در حال اجرای RS و llama-server (بدون حذف برنامه):
+bash scripts/uninstall.sh --stop-only
+
+# حذف باینری‌ها و میانبر دسکتاپ (با حفظ تنظیمات، تاریخچه و مدل‌ها):
+bash scripts/uninstall.sh
+
+# حذف کامل همه‌چیز (تنظیمات، دیتابیس ممیزی، Snapshotها، مدل‌ها و کش بیلد):
+bash scripts/uninstall.sh --purge-data
+
+# اگر روی Arch با --pkgbuild نصب شده:
+sudo pacman -R rs-assistant
+```
+
+**Windows (PowerShell):**
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows-wsl.ps1 -StopOnly
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows-wsl.ps1 -Uninstall
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows-wsl.ps1 -Uninstall -PurgeData
+```
 
 ---
 

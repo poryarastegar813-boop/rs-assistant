@@ -247,6 +247,40 @@ Create `~/.config/rs/distros/<your-distro>.json`:
 
 ## راهنمای کامل فارسی
 
+### اسکریپت‌های خودکار صفر تا صد (پیشنهادی)
+
+| سیستم‌عامل | اسکریپت | دستور نصب (همراه با هوش مصنوعی آفلاین) |
+| --- | --- | --- |
+| **Arch Linux** | [`scripts/setup-arch.sh`](../scripts/setup-arch.sh) | `bash scripts/setup-arch.sh --with-ai` *(برای بسته بومی Arch، `--pkgbuild` اضافه کنید)* |
+| **Ubuntu 22.04 / 24.04** | [`scripts/setup-ubuntu.sh`](../scripts/setup-ubuntu.sh) | `bash scripts/setup-ubuntu.sh --with-ai` *(نصب خودکار Go 1.24+)* |
+| **Windows 10 / 11 (WSL2)** | [`scripts/setup-windows-wsl.ps1`](../scripts/setup-windows-wsl.ps1) | `powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows-wsl.ps1 -WithAI` |
+
+**لغو، توقف و حذف کامل (لینوکس و WSL2):**
+```bash
+bash scripts/uninstall.sh --stop-only    # فقط توقف فرایندهای در حال اجرا (بدون حذف)
+bash scripts/uninstall.sh                # توقف و حذف باینری‌ها (با حفظ داده و مدل‌ها)
+bash scripts/uninstall.sh --purge-data   # توقف، حذف برنامه و پاک‌سازی کامل تنظیمات، دیتابیس، مدل‌ها و کش بیلد
+# اگر روی Arch با PKGBUILD نصب شده:
+sudo pacman -R rs-assistant
+```
+
+**Windows (PowerShell):**
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows-wsl.ps1 -StopOnly
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows-wsl.ps1 -Uninstall
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows-wsl.ps1 -Uninstall -PurgeData
+```
+
+**دستورات جدید اجرا در `v0.3.0`:**
+```bash
+rs chat                      # محیط گفت‌وگوی تعاملی داخل ترمینال
+rs security-audit            # ممیزی امنیتی محلی (امتیاز ۰ تا ۱۰۰)
+rs report -o rs-report.md    # گزارش تشخیصی قابل خروجی بدون افشای اسرار
+rs model unload              # آزادسازی فوری رم مدل (0 MB)
+```
+
+---
+
 ### ۱. نصب و اجرا روی Arch Linux (هدف اصلی و بهینه‌سازی‌شده)
 
 #### گام ۱: نصب پیش‌نیازها
