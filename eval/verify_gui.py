@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Visual & functional verification of the RS v0.2.0 conversational Desktop GUI."""
+"""Visual & functional verification + showcase screenshot capture for RS v0.3.0 Desktop GUI."""
 import os
 import shutil
 import subprocess
@@ -41,7 +41,7 @@ def main():
                 break
         if not url:
             raise RuntimeError("RS GUI did not print bootstrap URL")
-        print("Testing RS v0.2.0 GUI at:", url)
+        print("Testing RS v0.3.0 GUI at:", url)
 
         launch_kwargs = {"args": ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"]}
         chrome_path = find_browser()
@@ -50,54 +50,97 @@ def main():
 
         with sync_playwright() as p:
             browser = p.chromium.launch(**launch_kwargs)
-            page = browser.new_page(viewport={"width": 1380, "height": 860})
+            page = browser.new_page(viewport={"width": 1400, "height": 860})
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.on("console", lambda m: errors.append(f"{m.type}: {m.text}") if m.type == "error" else None)
             page.goto(url, wait_until="networkidle")
-            page.wait_for_timeout(400)
+            page.wait_for_timeout(550)
 
-            # 1. Verified offline guide answer with Markdown + Copy button!
+            # 0. Welcome Hero (FA RTL Dark Aurora)
+            assert page.locator(".starter-card").count() == 6, "Expected 6 starter cards"
+            page.screenshot(path=str(OUT_DIR / "chat-fa-dark.png"))
+            print("OK: FA RTL Obsidian Aurora welcome hero captured!")
+
+            # 1. Verified offline guide answer with Markdown + Copy button
             page.fill("#prompt-input", "تفاوت pacman -Syu و yay در Arch Linux چیه؟")
             page.click("#btn-send")
             page.wait_for_timeout(600)
             assert "AUR" in page.inner_text(".messages"), "Expected accurate pacman vs yay guide answer"
-            assert page.locator(".copy-btn").count() >= 1, "Expected code copy button in Markdown answer"
-            page.screenshot(path=str(OUT_DIR / "rs_v2_guide_chat.png"))
+            assert page.locator(".copy-btn").count() >= 1, "Expected code copy button"
+            page.screenshot(path=str(OUT_DIR / "chat-guide-fa.png"))
             print("OK: Verified zero-hallucination Markdown guide + Copy button!")
 
-            # 2. Live top processes + inline Result card
-            page.fill("#prompt-input", "پروسس‌های پرمصرف رم سیستم را نمایش بده")
+            # 2. Live /audit slash command -> Security Posture output
+            page.fill("#prompt-input", "/audit")
             page.click("#btn-send")
             page.wait_for_timeout(600)
-            assert "PID" in page.inner_text(".result-pre"), "Expected live PID table output"
-            print("OK: Live /proc top processes card verified!")
+            assert "Score:" in page.inner_text(".result-pre"), "Expected live security audit output"
+            print("OK: /audit slash command verified!")
 
             # 3. Mutating action -> inline Plan card -> explicit Approval Modal
             page.fill("#prompt-input", "فایرفاکس را نصب کن")
             page.click("#btn-send")
             page.wait_for_timeout(500)
             page.click(".plan-btns .btn-danger")
-            page.wait_for_timeout(250)
+            page.wait_for_timeout(300)
             assert "PlanHash" in page.inner_text("#modal-body"), "Expected SHA-256 PlanHash in modal"
+            page.screenshot(path=str(OUT_DIR / "approval-modal.png"))
             page.click("#btn-modal-cancel")
-            print("OK: Explicit Approval Modal verified!")
+            print("OK: Explicit Approval Modal captured!")
 
-            # 4. System & Live Top Processes view (EN LTR)
+            # 4. Command Palette (Ctrl+K)
+            page.keyboard.press("Control+k")
+            page.wait_for_timeout(250)
+            assert page.locator("#palette-modal:not(.hidden)").count() == 1, "Expected Command Palette open"
+            page.screenshot(path=str(OUT_DIR / "command-palette.png"))
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(200)
+            print("OK: Ctrl+K Command Palette captured!")
+
+            # 5. Switch to EN LTR + Live System Dashboard (wait for 2 sparkline points)
             page.click("#btn-lang")
             page.wait_for_timeout(200)
             page.click('.nav-btn[data-view="system"]')
-            page.wait_for_timeout(450)
+            page.wait_for_timeout(1200)
             assert page.locator("#proc-tbody tr").count() >= 3, "Expected live process rows"
-            print("OK: EN LTR System & Live Processes view verified!")
+            assert page.locator("#svg-ram-chart polyline").count() == 1, "Expected live RAM SVG sparkline"
+            page.screenshot(path=str(OUT_DIR / "system-dashboard.png"))
+            print("OK: EN LTR System Dashboard + live SVG sparklines captured!")
 
-            # 5. History & Hash-Chain Verification
+            # 6. Security Posture Gauge View
+            page.click('.nav-btn[data-view="security"]')
+            page.wait_for_timeout(550)
+            score_txt = page.inner_text("#audit-score").strip()
+            assert score_txt.isdigit(), f"Expected numeric security score, got {score_txt!r}"
+            page.screenshot(path=str(OUT_DIR / "security-audit.png"))
+            print(f"OK: Security Posture Audit view captured (score={score_txt}/100)!")
+
+            # 7. Knowledge Base (31 actions + category filter + guides)
+            page.click('.nav-btn[data-view="kb"]')
+            page.wait_for_timeout(400)
+            assert page.locator("#kb-actions-grid .info-card").count() == 31, "Expected 31 KB actions"
+            assert page.locator("#kb-guides-grid .info-card").count() >= 8, "Expected >= 8 KB guides"
+            page.click('.fpill[data-cat="security"]')
+            page.wait_for_timeout(150)
+            assert page.locator("#kb-actions-grid .info-card").count() >= 1, "Expected filtered security action"
+            print("OK: Knowledge Base (31 tools + filters + 8 guides) verified!")
+
+            # 8. History & Hash-Chain Verification
             page.click('.nav-btn[data-view="history"]')
             page.wait_for_timeout(350)
             page.click("#btn-verify-chain")
             page.wait_for_timeout(350)
             assert "verified" in page.inner_text("#chain-status").lower()
             print("OK: Audit hash-chain UI verification passed!")
+
+            # 9. Arctic Light Theme (EN LTR Chat)
+            page.click("#btn-theme")
+            page.click("#btn-new-chat")
+            page.wait_for_timeout(350)
+            assert page.get_attribute("html", "data-theme") == "light"
+            page.screenshot(path=str(OUT_DIR / "chat-en-light.png"))
+            print("OK: EN LTR Arctic Light theme captured!")
 
             assert not errors, f"Browser console/page errors: {errors}"
             browser.close()

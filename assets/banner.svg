@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 380" width="1280" height="380" role="img" aria-label="RS — Secure Offline Bilingual Local Linux Assistant">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070910"/>
+      <stop offset="50%" stop-color="#0d1120"/>
+      <stop offset="100%" stop-color="#070b14"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="18%" cy="15%" r="50%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="84%" cy="22%" r="46%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow3" cx="55%" cy="95%" r="42%">
+      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="orbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="52%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="65%" stop-color="#c7d2fe"/>
+      <stop offset="100%" stop-color="#67e8f9"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(148,163,184,0.065)" stroke-width="1"/>
+    </pattern>
+    <filter id="blurOrb" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="14" stdDeviation="20" flood-color="#6366f1" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1280" height="380" rx="22" fill="url(#bg)"/>
+  <rect width="1280" height="380" rx="22" fill="url(#grid)"/>
+  <rect width="1280" height="380" rx="22" fill="url(#glow1)"/>
+  <rect width="1280" height="380" rx="22" fill="url(#glow2)"/>
+  <rect width="1280" height="380" rx="22" fill="url(#glow3)"/>
+  <rect x="1" y="1" width="1278" height="378" rx="21" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="1.5"/>
+
+  <!-- Left brand orb -->
+  <g filter="url(#blurOrb)">
+    <rect x="86" y="112" width="112" height="112" rx="30" fill="url(#orbGrad)"/>
+  </g>
+  <text x="142" y="182" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="800" font-size="46" fill="#ffffff" text-anchor="middle" letter-spacing="-1">RS</text>
+
+  <!-- Version eyebrow pill -->
+  <rect x="234" y="84" width="218" height="30" rx="15" fill="rgba(99,102,241,0.16)" stroke="rgba(129,140,248,0.45)"/>
+  <circle cx="252" cy="99" r="4" fill="#10b981"/>
+  <text x="266" y="104" font-family="ui-monospace, SFMono-Regular, monospace" font-weight="700" font-size="13" fill="#c7d2fe">v0.3.0 · OFFLINE-FIRST</text>
+
+  <!-- Main Title -->
+  <text x="234" y="168" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="800" font-size="54" fill="url(#titleGrad)" letter-spacing="-1.2">RS Local AI Assistant</text>
+
+  <!-- Bilingual Subtitle -->
+  <text x="234" y="212" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="500" font-size="21" fill="#94a3b8">Secure, bilingual (FA / EN) offline Linux assistant with zero shell execution</text>
+  <text x="234" y="243" font-family="Vazirmatn, Tahoma, ui-sans-serif, sans-serif" font-weight="500" font-size="18" fill="#67e8f9" opacity="0.9">دستیار هوشمند محلی، کاملاً آفلاین و امن لینوکس · فارسی و انگلیسی</text>
+
+  <!-- Feature Pills -->
+  <g font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13" font-weight="600">
+    <rect x="86" y="294" width="166" height="36" rx="18" fill="rgba(16,185,129,0.13)" stroke="rgba(16,185,129,0.4)"/>
+    <text x="169" y="317" fill="#6ee7b7" text-anchor="middle">⛨ Zero Shell · os.Root</text>
+
+    <rect x="266" y="294" width="160" height="36" rx="18" fill="rgba(99,102,241,0.15)" stroke="rgba(129,140,248,0.42)"/>
+    <text x="346" y="317" fill="#c7d2fe" text-anchor="middle">⚡ 31 Typed Actions</text>
+
+    <rect x="440" y="294" width="194" height="36" rx="18" fill="rgba(6,182,212,0.13)" stroke="rgba(34,211,238,0.4)"/>
+    <text x="537" y="317" fill="#67e8f9" text-anchor="middle">✦ Local Qwen3.5-0.8B</text>
+
+    <rect x="648" y="294" width="190" height="36" rx="18" fill="rgba(139,92,246,0.15)" stroke="rgba(167,139,250,0.42)"/>
+    <text x="743" y="317" fill="#ddd6fe" text-anchor="middle">▤ Security Audit 0–100</text>
+
+    <rect x="852" y="294" width="192" height="36" rx="18" fill="rgba(245,158,11,0.13)" stroke="rgba(251,191,36,0.4)"/>
+    <text x="948" y="317" fill="#fde68a" text-anchor="middle">⌘ Ctrl+K · Dark / Light</text>
+
+    <rect x="1058" y="294" width="136" height="36" rx="18" fill="rgba(148,163,184,0.12)" stroke="rgba(148,163,184,0.34)"/>
+    <text x="1126" y="317" fill="#e2e8f0" text-anchor="middle">&lt; 540 MB</text>
+  </g>
+
+  <!-- Right subtle telemetry card motif -->
+  <g opacity="0.92">
+    <rect x="936" y="76" width="258" height="176" rx="16" fill="rgba(15,20,34,0.78)" stroke="rgba(148,163,184,0.18)"/>
+    <text x="958" y="106" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" fill="#94a3b8">RS POSTURE · LIVE</text>
+    <circle cx="1168" cy="102" r="4.5" fill="#10b981"/>
+    <text x="958" y="150" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="800" font-size="38" fill="#10b981">90+</text>
+    <text x="1038" y="149" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" fill="#94a3b8">/ 100  A</text>
+    <polyline points="958,214 988,200 1016,206 1044,186 1072,192 1102,174 1132,180 1170,164"
+              fill="none" stroke="#06b6d4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="958" y1="226" x2="1170" y2="226" stroke="rgba(148,163,184,0.16)" stroke-dasharray="3 4"/>
+    <text x="958" y="241" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#64748b">AUDIT CHAIN: VERIFIED · SHA-256</text>
+  </g>
+</svg>

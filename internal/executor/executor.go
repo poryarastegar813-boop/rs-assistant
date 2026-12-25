@@ -616,6 +616,109 @@ func (e *Executor) runBuiltin(ctx context.Context, plan planner.Plan, name strin
 		}
 		return fmt.Sprintf("Deleted %s (rollback snapshot saved: %s)\n", target, snapID), snapID, nil
 
+	case "security_audit":
+		n, err := e.store.VerifyChain()
+		posture := osadapter.RunSecurityAudit(e.cfg.ConfigPath(), e.cfg.Security.OfflineOnly, err == nil, n)
+		return posture.Format(), "", nil
+
+	case "dns_check":
+		var b strings.Builder
+		b.WriteString("=== DNS & Resolver Diagnostics ===\n")
+		if raw, err := os.ReadFile("/etc/resolv.conf"); err == nil {
+			b.WriteString("--- /etc/resolv.conf ---\n")
+			for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+				if !strings.HasPrefix(strings.TrimSpace(line), "#") && strings.TrimSpace(line) != "" {
+					b.WriteString("  " + line + "\n")
+				}
+			}
+		} else {
+			fmt.Fprintf(&b, "Cannot read /etc/resolv.conf: %v\n", err)
+		}
+		if raw, err := os.ReadFile("/etc/hosts"); err == nil {
+			lines := 0
+			for _, line := range strings.Split(string(raw), "\n") {
+				t := strings.TrimSpace(line)
+				if t != "" && !strings.HasPrefix(t, "#") {
+					lines++
+				}
+			}
+			fmt.Fprintf(&b, "\n/etc/hosts active entries: %d\n", lines)
+		}
+		if e.cfg.Security.OfflineOnly {
+			b.WriteString("\nOffline-only mode active: skipping external DNS queries.\n")
+		}
+		return b.String(), "", nil
+
+	case "storage_largest":
+		rootDir := plan.Params["resolved_root"]
+		type fileEntry struct {
+			path string
+			size int64
+		}
+		var files []fileEntry
+		maxDepth := 6
+		rootDepth := strings.Count(filepath.Clean(rootDir), string(filepath.Separator))
+		visited := 0
+		_ = filepath.WalkDir(rootDir, func(path string, d fs.DirEntry, err error) error {
+			if err != nil || visited >= 15000 {
+				return filepath.SkipDir
+			}
+			select {
+			case <-ctx.Done():
+				return ctx.Err()
+			default:
+			}
+			if d.Type()&os.ModeSymlink != 0 {
+				return nil
+			}
+			if d.IsDir() {
+				if strings.Count(filepath.Clean(path), string(filepath.Separator))-rootDepth > maxDepth {
+					return filepath.SkipDir
+				}
+				return nil
+			}
+			if info, ierr := d.Info(); ierr == nil {
+				files = append(files, fileEntry{path: path, size: info.Size()})
+				visited++
+			}
+			return nil
+		})
+		sort.Slice(files, func(i, j int) bool { return files[i].size > files[j].size })
+		var b strings.Builder
+		fmt.Fprintf(&b, "=== Largest Files inside %s (scanned %d files) ===\n", rootDir, visited)
+		lim := min(len(files), 15)
+		if lim == 0 {
+			b.WriteString("  (no files found)\n")
+		}
+		for i := 0; i < lim; i++ {
+			fmt.Fprintf(&b, "  %9.2f MB  %s\n", float64(files[i].size)/(1024*1024), files[i].path)
+		}
+		return b.String(), "", nil
+
+	case "pkg_cache_info":
+		candidates := []struct {
+			label string
+			path  string
+		}{
+			{"pacman", "/var/cache/pacman/pkg"},
+			{"apt", "/var/cache/apt/archives"},
+			{"dnf", "/var/cache/dnf"},
+		}
+		var b strings.Builder
+		b.WriteString("=== Package Manager Cache Usage (Read-Only) ===\n")
+		foundAny := false
+		for _, c := range candidates {
+			if fi, err := os.Stat(c.path); err == nil && fi.IsDir() {
+				foundAny = true
+				sz := boundedDirSize(ctx, c.path, 3, 5000)
+				fmt.Fprintf(&b, "  %-8s %-28s %8.2f MB\n", c.label, c.path, float64(sz)/(1024*1024))
+			}
+		}
+		if !foundAny {
+			b.WriteString("  No standard package cache directories accessible.\n")
+		}
+		return b.String(), "", nil
+
 	default:
 		return "", "", fmt.Errorf("unknown builtin step: %s", name)
 	}

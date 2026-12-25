@@ -273,5 +273,71 @@
     "description_fa": "پاسخ‌گویی به سوالات آزاد، آموزشی و چندمرحله‌ای لینوکس با مدل هوش مصنوعی آفلاین محلی و پایگاه دانش.",
     "rollback_en": "Read-only conversation; never mutates system state.",
     "rollback_fa": "گفت‌وگوی فقط‌خواندنی؛ هیچ تغییری روی سیستم اعمال نمی‌شود."
+  },
+  {
+    "id": "sys.security.audit",
+    "category": "security",
+    "risk": "read_only",
+    "title_en": "Local Security Posture Audit",
+    "title_fa": "ممیزی و امتیازدهی امنیتی سیستم",
+    "description_en": "Inspect kernel hardening sysctls (ASLR, kptr/dmesg restrict), ~/.ssh & RS config permissions, public TCP listeners, SSH root policy, and audit hash chain to compute a 0–100 score.",
+    "description_fa": "بررسی سخت‌سازی کرنل (ASLR، kptr/dmesg)، مجوز فایل‌های حساس، پورت‌های عمومی، سیاست SSH و زنجیره ممیزی همراه با امتیاز ۰ تا ۱۰۰.",
+    "rollback_en": "Read-only security audit; no state changes.",
+    "rollback_fa": "ممیزی فقط‌خواندنی؛ بدون تغییر در سیستم."
+  },
+  {
+    "id": "sys.startup.info",
+    "category": "services",
+    "risk": "read_only",
+    "title_en": "Boot Timing & Enabled Startup Units",
+    "title_fa": "بررسی سرویس‌های استارتاپ و زمان بوت",
+    "description_en": "List enabled systemd services launched at boot without modifying anything.",
+    "description_fa": "نمایش سرویس‌های systemd فعال در هنگام بوت سیستم بدون اعمال هیچ تغییری.",
+    "rollback_en": "Read-only inspection; no state changes.",
+    "rollback_fa": "فقط‌خواندنی؛ بدون تغییر در سیستم."
+  },
+  {
+    "id": "net.dns.check",
+    "category": "network",
+    "risk": "read_only",
+    "title_en": "DNS & Resolver Diagnostics",
+    "title_fa": "بررسی DNS و تنظیمات نام‌دامنه",
+    "description_en": "Inspect /etc/resolv.conf nameservers, search domains, and offline-graceful DNS resolver status.",
+    "description_fa": "بررسی سرورهای DNS در /etc/resolv.conf و وضعیت resolver سیستم به‌صورت آفلاین و ایمن.",
+    "rollback_en": "Read-only inspection; no state changes.",
+    "rollback_fa": "فقط‌خواندنی؛ بدون تغییر در سیستم."
+  },
+  {
+    "id": "net.connections",
+    "category": "network",
+    "risk": "read_only",
+    "title_en": "Active Network Connections",
+    "title_fa": "اتصالات فعال شبکه",
+    "description_en": "List active established TCP/UDP connections using `ss -tun`.",
+    "description_fa": "نمایش اتصالات فعال TCP/UDP سیستم با دستور امن `ss -tun`.",
+    "rollback_en": "Read-only inspection; no state changes.",
+    "rollback_fa": "فقط‌خواندنی؛ بدون تغییر در سیستم."
+  },
+  {
+    "id": "storage.largest",
+    "category": "storage",
+    "risk": "read_only",
+    "title_en": "Find Largest Files Safely",
+    "title_fa": "پیدا کردن بزرگ‌ترین فایل‌های دیسک",
+    "description_en": "Scan allowed roots without shell commands or symlink escapes to rank the top 15 largest files.",
+    "description_fa": "اسکن ایمن مسیرهای مجاز بدون shell و بدون دنبال‌کردن symlink برای پیدا کردن ۱۵ فایل پرحجم.",
+    "rollback_en": "Read-only scan; no files are modified or deleted.",
+    "rollback_fa": "اسکن فقط‌خواندنی؛ هیچ فایلی تغییر یا حذف نمی‌شود."
+  },
+  {
+    "id": "pkg.cache.info",
+    "category": "packages",
+    "risk": "read_only",
+    "title_en": "Package Cache Size Check",
+    "title_fa": "بررسی حجم کش مدیر بسته",
+    "description_en": "Measure pacman, apt, or dnf download cache usage on disk without deleting any cached packages.",
+    "description_fa": "محاسبه حجم پوشه کش بسته‌های دانلودشده (pacman/apt/dnf) بدون حذف هیچ فایلی.",
+    "rollback_en": "Read-only measurement; no state changes.",
+    "rollback_fa": "فقط‌خواندنی؛ بدون تغییر در سیستم."
   }
 ]

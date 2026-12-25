@@ -212,6 +212,76 @@ func Classify(rawInput string) IntentResult {
 		return res
 	}
 
+	// 0. Instant slash commands (power-user CLI & GUI shortcut parity).
+	if strings.HasPrefix(lower, "/") && !strings.Contains(lower, "etc/") && !strings.Contains(lower, "home/") && !strings.Contains(lower, "tmp/") {
+		tok := strings.Fields(lower)[0]
+		slashMap := map[string]string{
+			"/audit":       "sys.security.audit",
+			"/security":    "sys.security.audit",
+			"/procs":       "process.top",
+			"/top":         "process.top",
+			"/ports":       "net.ports",
+			"/conn":        "net.connections",
+			"/connections": "net.connections",
+			"/dns":         "net.dns.check",
+			"/wifi":        "net.wifi.diagnose",
+			"/disk":        "disk.usage",
+			"/largest":     "storage.largest",
+			"/hw":          "sys.hardware.info",
+			"/os":          "sys.os.info",
+			"/power":       "sys.power.info",
+			"/errors":      "sys.logs.errors",
+			"/startup":     "sys.startup.info",
+			"/services":    "service.list",
+			"/updates":     "pkg.updates.check",
+			"/unused":      "pkg.unused.detect",
+			"/cache":       "pkg.cache.info",
+		}
+		if aid, ok := slashMap[tok]; ok {
+			res.ActionID = aid
+			res.Confidence = 0.99
+			return res
+		}
+	}
+
+	// 0b. Fast-path routes for v0.3.0 diagnostics.
+	if containsAny(flat,
+		"ممیزیامنیتی", "بررسیامنیت", "امتیازامنیتی", "امنیتسیستم",
+		"securityaudit", "securityposture", "securityscore", "securitycheck", "hardeningaudit") {
+		res.ActionID = "sys.security.audit"
+		res.Confidence = 0.95
+		return res
+	}
+	if containsAny(flat,
+		"سرویسهایبوت", "استارتاپ", "زمانبوت", "startupunits", "enabledservices", "bootservices", "boottime") {
+		res.ActionID = "sys.startup.info"
+		res.Confidence = 0.93
+		return res
+	}
+	if containsAny(flat, "تنظیماتdns", "بررسیdns", "resolv.conf", "checkdns", "dnscheck", "dnsstatus", "nameserver") {
+		res.ActionID = "net.dns.check"
+		res.Confidence = 0.93
+		return res
+	}
+	if containsAny(flat, "اتصالاتفعال", "اتصالاتشبکه", "activeconnection", "openconnection", "networkconnection") {
+		res.ActionID = "net.connections"
+		res.Confidence = 0.93
+		return res
+	}
+	if containsAny(flat, "بزرگترینفایل", "فایلهایپرحجم", "largestfile", "biggestfile", "spacehog", "heavyfile") {
+		res.ActionID = "storage.largest"
+		if m := rePathInQuery.FindStringSubmatch(norm); len(m) > 1 {
+			res.Params["root"] = m[1]
+		}
+		res.Confidence = 0.94
+		return res
+	}
+	if containsAny(flat, "کشپکیج", "کشبسته", "حجمکش", "packagecache", "pkgcache", "pacmancache", "aptcache") {
+		res.ActionID = "pkg.cache.info"
+		res.Confidence = 0.93
+		return res
+	}
+
 	// 1. Natural file creation (must run before generic rules).
 	if m := reCreateFileEN.FindStringSubmatch(norm); len(m) == 3 {
 		res.ActionID = "file.backup_and_write"

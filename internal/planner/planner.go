@@ -91,6 +91,12 @@ func AllowedActions() []string {
 		"service.status",
 		"service.restart",
 		"log.error.analyze",
+		"sys.security.audit",
+		"sys.startup.info",
+		"net.dns.check",
+		"net.connections",
+		"storage.largest",
+		"pkg.cache.info",
 		"ai.chat",
 	}
 }
@@ -592,6 +598,55 @@ func BuildPlan(cfg *config.Config, sysCtx osadapter.SystemContext, kbStore *kb.S
 		p.ConsequencesEN = "Safe read-only analysis; secrets redacted before analysis."
 		p.ConsequencesFA = "تحلیل امن؛ اطلاعات محرمانه پیش از بررسی پنهان می‌شوند."
 		p.Steps = []ExecutionStep{{Kind: "builtin", BuiltinName: "error_analyze", DisplayCmd: "rs builtin log.error.analyze"}}
+
+	case "sys.security.audit":
+		p.RiskLevel = security.RiskReadOnly
+		p.ChangesEN = "None (reads /proc/sys, /proc/net/tcp, file modes, and RS audit chain)."
+		p.ChangesFA = "بدون تغییر (ممیزی تنظیمات کرنل، مجوزها، پورت‌های عمومی و زنجیره ممیزی RS)."
+		p.Steps = []ExecutionStep{{Kind: "builtin", BuiltinName: "security_audit", DisplayCmd: "rs builtin sys.security.audit"}}
+
+	case "sys.startup.info":
+		p.RiskLevel = security.RiskReadOnly
+		p.ChangesEN = "None (lists enabled systemd boot services)."
+		p.ChangesFA = "بدون تغییر (نمایش سرویس‌های فعال در استارتاپ سیستم)."
+		p.Steps = []ExecutionStep{{
+			Kind: "command", Bin: "systemctl", Args: []string{"list-unit-files", "--type=service", "--state=enabled", "--no-pager"}, RequiresRoot: false,
+			DisplayCmd: "systemctl list-unit-files --type=service --state=enabled --no-pager",
+		}}
+
+	case "net.dns.check":
+		p.RiskLevel = security.RiskReadOnly
+		p.ChangesEN = "None (reads /etc/resolv.conf and /etc/hosts)."
+		p.ChangesFA = "بدون تغییر (خواندن تنظیمات DNS از /etc/resolv.conf)."
+		p.Steps = []ExecutionStep{{Kind: "builtin", BuiltinName: "dns_check", DisplayCmd: "rs builtin net.dns.check"}}
+
+	case "net.connections":
+		p.RiskLevel = security.RiskReadOnly
+		p.ChangesEN = "None (lists active TCP/UDP connections)."
+		p.ChangesFA = "بدون تغییر (نمایش اتصالات فعال شبکه)."
+		p.Steps = []ExecutionStep{{
+			Kind: "command", Bin: "ss", Args: []string{"-tun"}, RequiresRoot: false,
+			DisplayCmd: "ss -tun",
+		}}
+
+	case "storage.largest":
+		rawRoot := expandHome(p.Params["root"], sysCtx.HomeDir)
+		rawRoot = resolveSafeDefaultRoot(cfg, sysCtx, guard, rawRoot)
+		if _, _, err := guard.ValidatePath(rawRoot, false); err != nil {
+			return hardBlock(p, err.Error(), "مسیر اسکن خارج از مسیرهای مجاز RS است.")
+		}
+		p.Params["resolved_root"] = rawRoot
+		p.AffectedPaths = []string{rawRoot}
+		p.RiskLevel = security.RiskReadOnly
+		p.ChangesEN = fmt.Sprintf("None (scans %s without shell or symlink traversal).", rawRoot)
+		p.ChangesFA = fmt.Sprintf("بدون تغییر (اسکن ایمن %s بدون shell و بدون دنبال‌کردن symlink).", rawRoot)
+		p.Steps = []ExecutionStep{{Kind: "builtin", BuiltinName: "storage_largest", DisplayCmd: "rs builtin storage.largest " + rawRoot}}
+
+	case "pkg.cache.info":
+		p.RiskLevel = security.RiskReadOnly
+		p.ChangesEN = "None (measures package manager cache sizes on disk)."
+		p.ChangesFA = "بدون تغییر (اندازه‌گیری حجم کش مدیر بسته)."
+		p.Steps = []ExecutionStep{{Kind: "builtin", BuiltinName: "pkg_cache_info", DisplayCmd: "rs builtin pkg.cache.info"}}
 	}
 
 	// Paranoid profile requires explicit confirmation even for read-only OS actions (not pure AI chat).

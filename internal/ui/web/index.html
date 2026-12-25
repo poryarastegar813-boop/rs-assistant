@@ -1,20 +1,22 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RS — Local AI Assistant</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' font-family='sans-serif' font-weight='800' font-size='26' fill='white' text-anchor='middle' dominant-baseline='middle'%3ERS%3C/text%3E%3C/svg%3E">
+  <title>RS v0.3.0 — Offline Local AI Assistant</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='50%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' font-family='sans-serif' font-weight='800' font-size='26' fill='white' text-anchor='middle' dominant-baseline='middle'%3ERS%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="shell">
+    <div class="side-backdrop hidden" id="side-backdrop"></div>
+
     <!-- Sidebar -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="brand-orb">RS</div>
         <div class="brand-meta">
-          <div class="brand-name">RS Assistant</div>
+          <div class="brand-name">RS Assistant <span class="ver-pill" dir="ltr">v0.3</span></div>
           <div class="brand-sub" data-i18n="brand_sub">دستیار هوشمند آفلاین</div>
         </div>
       </div>
@@ -22,6 +24,11 @@
       <button class="new-chat-btn" id="btn-new-chat">
         <span class="plus">＋</span>
         <span data-i18n="new_chat">گفت‌وگوی جدید</span>
+      </button>
+
+      <button class="cmd-trigger" id="btn-open-palette" type="button">
+        <span data-i18n="palette_trigger">جستجو و دستورات...</span>
+        <kbd dir="ltr">Ctrl K</kbd>
       </button>
 
       <!-- Saved Conversations -->
@@ -38,7 +45,7 @@
         <button class="nav-btn" data-view="history"><span>◷</span><span data-i18n="nav_history">تاریخچه و ممیزی</span></button>
         <button class="nav-btn" data-view="model"><span>◈</span><span data-i18n="nav_model">مدل هوش مصنوعی</span></button>
         <button class="nav-btn" data-view="security"><span>⛨</span><span data-i18n="nav_security">امنیت و سیاست‌ها</span></button>
-        <button class="nav-btn" data-view="kb"><span>☰</span><span data-i18n="nav_kb">پایگاه دانش (۲۵ ابزار)</span></button>
+        <button class="nav-btn" data-view="kb"><span>☰</span><span data-i18n="nav_kb">پایگاه دانش (۳۱ ابزار)</span></button>
       </nav>
 
       <!-- Compact Status Footer -->
@@ -52,7 +59,10 @@
         </div>
         <div class="footer-row">
           <span class="offline-tag" dir="ltr">● OFFLINE</span>
-          <button class="lang-btn" id="btn-lang">EN / LTR</button>
+          <div class="footer-btns">
+            <button class="icon-chip" id="btn-theme" title="Toggle Theme">◐</button>
+            <button class="lang-btn" id="btn-lang">EN / LTR</button>
+          </div>
         </div>
       </div>
     </aside>
@@ -62,15 +72,20 @@
       <!-- Slim Header -->
       <header class="header">
         <div class="header-left">
+          <button class="mobile-menu-btn" id="btn-mobile-menu" type="button" aria-label="Menu">☰</button>
           <span class="header-title" id="header-title" data-i18n="nav_chat">دستیار و ترمینال</span>
           <span class="header-chip" id="hdr-distro" dir="ltr">Linux</span>
         </div>
         <div class="header-right">
+          <button class="header-action" id="btn-export-report" type="button" title="Export Diagnostic Report">
+            <span>↓</span><span data-i18n="btn_report">گزارش</span>
+          </button>
           <label class="toggle-chip">
             <input type="checkbox" id="chk-autorun" checked>
             <span data-i18n="opt_autorun">اجرای خودکار Read-Only</span>
           </label>
-          <span class="header-chip chip-sec" id="hdr-rss" dir="ltr">RS 0 MB</span>
+          <span class="header-chip chip-sec" id="hdr-score" dir="ltr">SEC —</span>
+          <span class="header-chip chip-rss" id="hdr-rss" dir="ltr">RS 0 MB</span>
         </div>
       </header>
 
@@ -79,30 +94,41 @@
         <div class="chat-scroll" id="chat-scroll">
           <!-- Welcome Hero (hidden once messages exist) -->
           <div class="welcome" id="welcome-hero">
+            <div class="welcome-badge" dir="ltr">✦ 100% Offline · Zero Shell · Zero Telemetry</div>
             <div class="welcome-orb">RS</div>
             <h1 data-i18n="welcome_title">چطور می‌توانم کمکتان کنم؟</h1>
-            <p data-i18n="welcome_sub">سوالات آزاد لینوکس را بپرسید یا درخواست‌های واقعی سیستم را به فارسی و انگلیسی اجرا کنید — ۱۰۰٪ آفلاین و امن.</p>
+            <p data-i18n="welcome_sub">سوالات آزاد لینوکس را بپرسید یا ۳۱ عملیات واقعی سیستم را به فارسی و انگلیسی اجرا کنید — سریع، ایمن و کاملاً محلی.</p>
 
             <div class="starter-grid">
+              <button class="starter-card" data-prompt="/audit">
+                <div class="sc-icon sc-emerald">⛨</div>
+                <strong data-i18n="st1_t">ممیزی امنیتی سیستم</strong>
+                <span data-i18n="st1_d">امتیاز ۰–۱۰۰ کرنل، مجوزها، SSH و پورت‌های عمومی</span>
+              </button>
               <button class="starter-card" data-prompt="پروسس‌های پرمصرف رم سیستم را نمایش بده">
                 <div class="sc-icon sc-blue">▤</div>
-                <strong data-i18n="st1_t">پروسس‌های پرمصرف</strong>
-                <span data-i18n="st1_d">ببین چه برنامه‌ای حافظه رم را مصرف می‌کند</span>
+                <strong data-i18n="st2_t">پروسس‌های پرمصرف</strong>
+                <span data-i18n="st2_d">مشاهده زنده مصرف حافظه رم از /proc</span>
               </button>
               <button class="starter-card" data-prompt="تفاوت pacman -Syu و yay در Arch Linux چیه؟">
                 <div class="sc-icon sc-violet">✦</div>
-                <strong data-i18n="st2_t">پرسش هوشمند آفلاین</strong>
-                <span data-i18n="st2_d">تفاوت pacman و yay با مدل محلی Qwen3.5</span>
+                <strong data-i18n="st3_t">پرسش هوشمند آفلاین</strong>
+                <span data-i18n="st3_d">تفاوت pacman و yay + راهنمای تأییدشده</span>
+              </button>
+              <button class="starter-card" data-prompt="بزرگ‌ترین فایل‌های سیستم را پیدا کن">
+                <div class="sc-icon sc-cyan">◉</div>
+                <strong data-i18n="st4_t">یافتن بزرگ‌ترین فایل‌ها</strong>
+                <span data-i18n="st4_d">اسکن ایمن مسیر مجاز بدون shell و symlink</span>
               </button>
               <button class="starter-card" data-prompt="پورت‌های باز سیستم و وضعیت شبکه را بررسی کن">
-                <div class="sc-icon sc-cyan">◎</div>
-                <strong data-i18n="st3_t">پورت‌های باز شبکه</strong>
-                <span data-i18n="st3_d">نمایش سوکت‌های در حال گوش‌دادن (ss -tuln)</span>
+                <div class="sc-icon sc-indigo">◎</div>
+                <strong data-i18n="st5_t">پورت‌های باز شبکه</strong>
+                <span data-i18n="st5_d">نمایش سوکت‌های در حال گوش‌دادن (ss -tuln)</span>
               </button>
               <button class="starter-card" data-prompt="فایرفاکس را نصب کن">
-                <div class="sc-icon sc-amber">⛨</div>
-                <strong data-i18n="st4_t">نصب ایمن با تأیید</strong>
-                <span data-i18n="st4_d">برنامه‌ریزی دقیق، SHA-256 PlanHash و تأیید صریح</span>
+                <div class="sc-icon sc-amber">⚡</div>
+                <strong data-i18n="st6_t">نصب ایمن با تأیید</strong>
+                <span data-i18n="st6_d">برنامه‌ریزی دقیق، SHA-256 PlanHash و تأیید صریح</span>
               </button>
             </div>
           </div>
@@ -113,15 +139,25 @@
 
         <!-- Floating Bottom Composer -->
         <div class="composer-wrap">
+          <div class="slash-strip" dir="ltr">
+            <button type="button" class="slash-chip" data-prompt="/audit">/audit</button>
+            <button type="button" class="slash-chip" data-prompt="/procs">/procs</button>
+            <button type="button" class="slash-chip" data-prompt="/largest">/largest</button>
+            <button type="button" class="slash-chip" data-prompt="/ports">/ports</button>
+            <button type="button" class="slash-chip" data-prompt="/conn">/conn</button>
+            <button type="button" class="slash-chip" data-prompt="/dns">/dns</button>
+            <button type="button" class="slash-chip" data-prompt="/cache">/cache</button>
+            <button type="button" class="slash-chip" data-prompt="/errors">/errors</button>
+          </div>
           <div class="composer">
-            <textarea id="prompt-input" rows="1" data-i18n-placeholder="prompt_ph" placeholder="هر سوالی دارید بپرسید یا دستوری به فارسی/انگلیسی بنویسید..."></textarea>
+            <textarea id="prompt-input" rows="1" data-i18n-placeholder="prompt_ph" placeholder="هر سوالی دارید بپرسید یا دستوری به فارسی/انگلیسی (مثل /audit) بنویسید..."></textarea>
             <button class="send-btn" id="btn-send" title="Send (Enter)">
               <span id="send-icon">↑</span>
             </button>
           </div>
           <div class="composer-foot">
-            <span data-i18n="composer_hint">Enter برای ارسال · Shift+Enter خط جدید · هیچ تغییری بدون تأیید شما اجرا نمی‌شود</span>
-            <span id="composer-engine" dir="ltr">Hybrid · Zero Shell</span>
+            <span data-i18n="composer_hint">Enter ارسال · Ctrl+K دستورات سریع · هیچ تغییری بدون تأیید شما اجرا نمی‌شود</span>
+            <span id="composer-engine" dir="ltr">Hybrid · 31 Actions · Zero Shell</span>
           </div>
         </div>
       </section>
@@ -129,6 +165,25 @@
       <!-- VIEW: SYSTEM & PROCESSES -->
       <section class="view view-pad" id="view-system">
         <div class="kpi-grid" id="hw-kpis"></div>
+
+        <!-- Live Telemetry Sparklines -->
+        <div class="chart-grid">
+          <div class="card chart-card">
+            <div class="card-head">
+              <h2 data-i18n="chart_ram">روند مصرف حافظه رم (زنده)</h2>
+              <span class="badge badge-low" id="ram-live-val" dir="ltr">—%</span>
+            </div>
+            <svg class="sparkline" id="svg-ram-chart" viewBox="0 0 360 88" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="card chart-card">
+            <div class="card-head">
+              <h2 data-i18n="chart_load">بار پردازشی سیستم (Load Avg)</h2>
+              <span class="badge badge-read_only" id="load-live-val" dir="ltr">—</span>
+            </div>
+            <svg class="sparkline" id="svg-load-chart" viewBox="0 0 360 88" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+
         <div class="two-col">
           <div class="card">
             <div class="card-head">
@@ -213,8 +268,36 @@
         </div>
       </section>
 
-      <!-- VIEW: SECURITY -->
+      <!-- VIEW: SECURITY & POSTURE AUDIT -->
       <section class="view view-pad" id="view-security">
+        <div class="card posture-hero">
+          <div class="gauge-wrap">
+            <svg viewBox="0 0 120 120" class="gauge-svg">
+              <circle cx="60" cy="60" r="50" class="gauge-bg"></circle>
+              <circle cx="60" cy="60" r="50" class="gauge-fg" id="audit-gauge-ring" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+            </svg>
+            <div class="gauge-center" dir="ltr">
+              <strong id="audit-score">—</strong>
+              <span id="audit-grade">GRADE</span>
+            </div>
+          </div>
+          <div class="posture-meta">
+            <h2 data-i18n="posture_title">امتیاز امنیت محلی سیستم</h2>
+            <p class="muted" data-i18n="posture_sub">بررسی بدون shell و فقط‌خواندنی کرنل (ASLR / kptr / dmesg)، مجوز فایل‌های حساس، پورت‌های عمومی، SSH و زنجیره هش ممیزی.</p>
+            <div class="posture-stats" id="audit-stats"></div>
+            <div class="toolbar" style="margin-top:8px">
+              <button class="btn btn-sm btn-accent" id="btn-run-audit" data-i18n="btn_run_audit">اجرای ممیزی جدید</button>
+              <button class="btn btn-sm btn-ghost" id="btn-export-report-sec" data-i18n="btn_export_md">دانلود گزارش (MD)</button>
+              <button class="btn btn-sm btn-ghost" id="btn-export-json-sec" data-i18n="btn_export_json">JSON</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="audit_findings_title">یافته‌های ممیزی امنیتی</h2></div>
+          <div id="audit-findings-grid" class="card-grid"></div>
+        </div>
+
         <div class="card">
           <div class="card-head">
             <h2 data-i18n="sec_shield_title">سپر امنیتی و تشخیص ناهنجاری</h2>
@@ -222,6 +305,7 @@
           </div>
           <div id="sec-grid" class="kv-grid"></div>
         </div>
+
         <div class="card">
           <div class="card-head"><h2 data-i18n="sec_policy_title">سیاست‌های امنیتی (قوانین سخت غیرقابل دور زدن)</h2></div>
           <form id="sec-form" class="form-grid">
@@ -249,15 +333,39 @@
         <div class="card">
           <div class="card-head">
             <h2 data-i18n="kb_title">پایگاه دانش آفلاین و کاتالوگ ابزارها</h2>
-            <input type="text" id="kb-search" class="input" data-i18n-placeholder="kb_ph" placeholder="جستجو در ابزارها و خطاها...">
+            <input type="text" id="kb-search" class="input" data-i18n-placeholder="kb_ph" placeholder="جستجو در ابزارها، خطاها و راهنماها...">
+          </div>
+          <div class="filter-pills" id="kb-cats">
+            <button type="button" class="fpill active" data-cat="all">All</button>
+            <button type="button" class="fpill" data-cat="system">System</button>
+            <button type="button" class="fpill" data-cat="security">Security</button>
+            <button type="button" class="fpill" data-cat="network">Network</button>
+            <button type="button" class="fpill" data-cat="packages">Packages</button>
+            <button type="button" class="fpill" data-cat="files">Files</button>
+            <button type="button" class="fpill" data-cat="storage">Storage</button>
+            <button type="button" class="fpill" data-cat="services">Services</button>
           </div>
           <h3 class="subhead" data-i18n="kb_actions">عملیات ثبت‌شده و اعتبارسنجی‌شده (Allowlist)</h3>
           <div id="kb-actions-grid" class="card-grid"></div>
+          <h3 class="subhead" data-i18n="kb_guides">راهنماهای تأییدشده آفلاین (کلیک برای نمایش در چت)</h3>
+          <div id="kb-guides-grid" class="card-grid"></div>
           <h3 class="subhead" data-i18n="kb_errors">امضاهای خطای شناخته‌شده لینوکس</h3>
           <div id="kb-errors-grid" class="card-grid"></div>
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- Raycast-style Command Palette (Ctrl+K) -->
+  <div class="modal-backdrop hidden" id="palette-modal">
+    <div class="palette">
+      <div class="palette-input-row">
+        <span>⌘</span>
+        <input type="text" id="palette-input" data-i18n-placeholder="palette_ph" placeholder="دستور یا بخش مورد نظر را تایپ کنید..." autocomplete="off">
+        <kbd dir="ltr">Esc</kbd>
+      </div>
+      <div class="palette-list" id="palette-list"></div>
+    </div>
   </div>
 
   <!-- Explicit Security Approval Modal (for Medium/High risk plans) -->
@@ -278,6 +386,9 @@
       </div>
     </div>
   </div>
+
+  <!-- Glass Toast Container -->
+  <div class="toast-stack" id="toast-stack"></div>
 
   <script src="app.js"></script>
 </body>

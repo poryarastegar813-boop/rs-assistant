@@ -2,6 +2,21 @@
 
 All notable changes to **RS** are documented in this file.
 
+## [0.3.0] - 2026-12-25
+
+### Added
+- **Local Security Posture Auditor (`sys.security.audit` & `rs security-audit`):** Pure-Go, zero-shell read-only security scorer (`0–100`, Grade `A–D`) inspecting kernel hardening (`randomize_va_space`, `kptr_restrict`, `dmesg_restrict`, `rp_filter`), `~/.ssh` and RS config permissions, non-loopback listening TCP ports from `/proc/net/tcp`, SSH `PermitRootLogin`, offline mode, and RS SHA-256 audit hash-chain integrity.
+- **Expanded Action Engine (25 → 31 real shell-free typed actions):** Added `sys.security.audit`, `sys.startup.info`, `net.dns.check`, `net.connections`, `storage.largest` (traversal-safe top-15 largest files scanner), and `pkg.cache.info` (`pacman`/`apt`/`dnf` cache sizing).
+- **Interactive CLI REPL (`rs chat`) & Exportable Diagnostic Reports (`rs report` / `/api/report/export`):** Full interactive terminal assistant with `/slash` commands, approval gates, and one-click secret-redacted Markdown/JSON diagnostic reports.
+- **Instant `/slash` Quick Commands & Expanded Offline Guides (6 → 8):** `/audit`, `/procs`, `/ports`, `/conn`, `/dns`, `/wifi`, `/disk`, `/largest`, `/hw`, `/os`, `/power`, `/errors`, `/startup`, `/services`, `/updates`, `/unused`, `/cache`, `/report`, plus new curated EN/FA guides for Linux Security Hardening and Docker vs Podman.
+- **Next-Gen "Aurora Glass" Desktop GUI:**
+  - Dual handcrafted themes: **Obsidian Aurora (Dark)** and **Arctic Glass (Light)** persisted in `localStorage`.
+  - **`Ctrl+K` / `⌘+K` Raycast-style Command Palette** with fuzzy search and keyboard navigation.
+  - **Live Pure-SVG Telemetry Sparklines** (rolling RAM % and Load Average) in Resources & Processes view.
+  - **Live SVG Security Posture Ring Gauge (`0–100`)** and color-coded `PASS/WARN/INFO` findings dashboard.
+  - **6-card Welcome Hero**, quick `/slash` chips above composer, category filter pills + clickable Offline Guides in KB, copy buttons on commands & replies, glass toast notifications, and responsive mobile sidebar drawer.
+- **Flagship GitHub Presentation:** Custom obsidian-aurora SVG hero banner (`assets/banner.svg`), real live-captured screenshots (`assets/screenshots/`), architecture Mermaid diagram, and automated binary release workflow (`.github/workflows/release.yml`).
+
 ## [0.2.0] - 2026-12-24
 
 ### Added

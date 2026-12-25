@@ -5,6 +5,8 @@
     fa: {
       brand_sub: "دستیار هوشمند آفلاین",
       new_chat: "گفت‌وگوی جدید",
+      palette_trigger: "جستجو و دستورات...",
+      palette_ph: "دستور یا بخش مورد نظر را تایپ کنید...",
       recent_chats: "گفت‌وگوها",
       workspace_lbl: "میز کار سیستم",
       nav_chat: "دستیار و ترمینال",
@@ -12,16 +14,21 @@
       nav_history: "تاریخچه و ممیزی",
       nav_model: "مدل هوش مصنوعی",
       nav_security: "امنیت و سیاست‌ها",
-      nav_kb: "پایگاه دانش (۲۵ ابزار)",
+      nav_kb: "پایگاه دانش (۳۱ ابزار)",
+      btn_report: "گزارش",
       opt_autorun: "اجرای خودکار Read-Only",
       welcome_title: "چطور می‌توانم کمکتان کنم؟",
-      welcome_sub: "سوالات آزاد لینوکس را بپرسید یا درخواست‌های واقعی سیستم را به فارسی و انگلیسی اجرا کنید — ۱۰۰٪ آفلاین و امن.",
-      st1_t: "پروسس‌های پرمصرف", st1_d: "ببین چه برنامه‌ای حافظه رم را مصرف می‌کند",
-      st2_t: "پرسش هوشمند آفلاین", st2_d: "تفاوت pacman و yay با مدل محلی Qwen3.5",
-      st3_t: "پورت‌های باز شبکه", st3_d: "نمایش سوکت‌های در حال گوش‌دادن (ss -tuln)",
-      st4_t: "نصب ایمن با تأیید", st4_d: "برنامه‌ریزی دقیق، SHA-256 PlanHash و تأیید صریح",
-      prompt_ph: "هر سوالی دارید بپرسید یا دستوری به فارسی/انگلیسی بنویسید...",
-      composer_hint: "Enter برای ارسال · Shift+Enter خط جدید · هیچ تغییری بدون تأیید شما اجرا نمی‌شود",
+      welcome_sub: "سوالات آزاد لینوکس را بپرسید یا ۳۱ عملیات واقعی سیستم را به فارسی و انگلیسی اجرا کنید — سریع، ایمن و کاملاً محلی.",
+      st1_t: "ممیزی امنیتی سیستم", st1_d: "امتیاز ۰–۱۰۰ کرنل، مجوزها، SSH و پورت‌های عمومی",
+      st2_t: "پروسس‌های پرمصرف", st2_d: "مشاهده زنده مصرف حافظه رم از /proc",
+      st3_t: "پرسش هوشمند آفلاین", st3_d: "تفاوت pacman و yay + راهنمای تأییدشده",
+      st4_t: "یافتن بزرگ‌ترین فایل‌ها", st4_d: "اسکن ایمن مسیر مجاز بدون shell و symlink",
+      st5_t: "پورت‌های باز شبکه", st5_d: "نمایش سوکت‌های در حال گوش‌دادن (ss -tuln)",
+      st6_t: "نصب ایمن با تأیید", st6_d: "برنامه‌ریزی دقیق، SHA-256 PlanHash و تأیید صریح",
+      prompt_ph: "هر سوالی دارید بپرسید یا دستوری به فارسی/انگلیسی (مثل /audit) بنویسید...",
+      composer_hint: "Enter ارسال · Ctrl+K دستورات سریع · هیچ تغییری بدون تأیید شما اجرا نمی‌شود",
+      chart_ram: "روند مصرف حافظه رم (زنده)",
+      chart_load: "بار پردازشی سیستم (Load Avg)",
       proc_title: "فرایندهای پرمصرف زنده (/proc)",
       power_title: "باتری و حسگر دما",
       os_title: "سیستم‌عامل و آداپتور",
@@ -33,12 +40,19 @@
       model_status_title: "وضعیت هوش مصنوعی محلی (llama.cpp)",
       btn_warmup: "بارگذاری در RAM", btn_unload: "تخلیه از RAM",
       model_cfg_title: "تنظیمات مدل و منابع",
+      posture_title: "امتیاز امنیت محلی سیستم",
+      posture_sub: "بررسی بدون shell و فقط‌خواندنی کرنل (ASLR / kptr / dmesg)، مجوز فایل‌های حساس، پورت‌های عمومی، SSH و زنجیره هش ممیزی.",
+      btn_run_audit: "اجرای ممیزی جدید",
+      btn_export_md: "دانلود گزارش (MD)",
+      btn_export_json: "JSON",
+      audit_findings_title: "یافته‌های ممیزی امنیتی",
       sec_shield_title: "سپر امنیتی و تشخیص ناهنجاری",
       btn_reset_lock: "بازگشایی قفل جلسه",
       sec_policy_title: "سیاست‌های امنیتی (قوانین سخت غیرقابل دور زدن)",
       kb_title: "پایگاه دانش آفلاین و کاتالوگ ابزارها",
-      kb_ph: "جستجو در ابزارها و خطاها...",
+      kb_ph: "جستجو در ابزارها، خطاها و راهنماها...",
       kb_actions: "عملیات ثبت‌شده و اعتبارسنجی‌شده (Allowlist)",
+      kb_guides: "راهنماهای تأییدشده آفلاین (کلیک برای نمایش در چت)",
       kb_errors: "امضاهای خطای شناخته‌شده لینوکس",
       modal_title: "تأیید امنیتی پیش از اجرا",
       btn_cancel: "انصراف", btn_confirm: "تأیید و اجرا", btn_save: "ذخیره تنظیمات",
@@ -49,6 +63,8 @@
     en: {
       brand_sub: "Offline Intelligent Assistant",
       new_chat: "New Chat",
+      palette_trigger: "Search & commands...",
+      palette_ph: "Type a command, diagnostic, or view...",
       recent_chats: "Conversations",
       workspace_lbl: "System Workspace",
       nav_chat: "Assistant & Terminal",
@@ -56,16 +72,21 @@
       nav_history: "History & Audit",
       nav_model: "Local AI Model",
       nav_security: "Security & Policies",
-      nav_kb: "Knowledge Base (25 Tools)",
+      nav_kb: "Knowledge Base (31 Tools)",
+      btn_report: "Report",
       opt_autorun: "Auto-run Read-Only",
       welcome_title: "How can I help you?",
-      welcome_sub: "Ask open-ended Linux questions or run real, verified OS actions in Persian or English — 100% offline & secure.",
-      st1_t: "Top Processes", st1_d: "See what is consuming your system RAM right now",
-      st2_t: "Offline AI Answer", st2_d: "Explain pacman vs yay with local Qwen3.5",
-      st3_t: "Listening Ports", st3_d: "Inspect open TCP/UDP sockets (ss -tuln)",
-      st4_t: "Safe Install Plan", st4_d: "Exact argv, SHA-256 PlanHash & explicit approval",
-      prompt_ph: "Ask anything or type a Linux request in Persian or English...",
-      composer_hint: "Enter to send · Shift+Enter newline · Nothing mutates without explicit approval",
+      welcome_sub: "Ask open-ended Linux questions or run 31 real, verified OS actions in Persian or English — fast, safe, and 100% local.",
+      st1_t: "Security Posture Audit", st1_d: "Score kernel sysctls, permissions, SSH & public ports (0–100)",
+      st2_t: "Top Processes", st2_d: "See live RAM consumption directly from /proc",
+      st3_t: "Offline AI Answer", st3_d: "Explain pacman vs yay with verified offline guide",
+      st4_t: "Largest Files Scan", st4_d: "Traversal-safe disk hog scan (no shell, no symlink escape)",
+      st5_t: "Listening Ports", st5_d: "Inspect open TCP/UDP sockets (ss -tuln)",
+      st6_t: "Safe Install Plan", st6_d: "Exact argv, SHA-256 PlanHash & explicit approval",
+      prompt_ph: "Ask anything or type a command in Persian/English (e.g. /audit)...",
+      composer_hint: "Enter to send · Ctrl+K quick commands · Nothing mutates without explicit approval",
+      chart_ram: "Live RAM Usage Trend",
+      chart_load: "Live Load Average (1m)",
       proc_title: "Live Top Processes (/proc)",
       power_title: "Battery & Thermal Sensors",
       os_title: "OS Environment & Adapter",
@@ -77,12 +98,19 @@
       model_status_title: "Local AI Runtime (llama.cpp)",
       btn_warmup: "Load into RAM", btn_unload: "Unload from RAM",
       model_cfg_title: "Model & Resource Settings",
+      posture_title: "Local System Security Score",
+      posture_sub: "Shell-free read-only audit of kernel hardening (ASLR / kptr / dmesg), sensitive file modes, public listeners, SSH & audit chain.",
+      btn_run_audit: "Run Fresh Audit",
+      btn_export_md: "Export Report (MD)",
+      btn_export_json: "JSON",
+      audit_findings_title: "Security Audit Findings",
       sec_shield_title: "Security Shield & Anomaly Detection",
       btn_reset_lock: "Reset Session Lock",
       sec_policy_title: "Security Policies (Hard blocks cannot be overridden)",
       kb_title: "Offline Knowledge Base & Tool Catalog",
-      kb_ph: "Search tools and errors...",
+      kb_ph: "Search tools, errors, and guides...",
       kb_actions: "Registered Typed Actions (Allowlist)",
+      kb_guides: "Verified Offline Guides (click to open in chat)",
       kb_errors: "Curated Linux Error Signatures",
       modal_title: "Security Confirmation Required",
       btn_cancel: "Cancel", btn_confirm: "Confirm & Execute", btn_save: "Save Settings",
@@ -93,12 +121,34 @@
   };
 
   let lang = "fa";
+  let theme = localStorage.getItem("rs_theme") || "dark";
   let currentConvID = "";
   let modalPlan = null;
   let streamAbort = null;
+  let activeView = "chat";
+  let kbCategory = "all";
+  let ramPctSeries = [];
+  let loadAvgSeries = [];
+  let paletteIdx = 0;
+  let paletteFiltered = [];
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function toast(msg, isErr = false) {
+    const el = document.createElement("div");
+    el.className = `toast${isErr ? " err" : ""}`;
+    el.textContent = msg;
+    $("toast-stack").appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
+
+  function applyTheme(next) {
+    theme = next === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("rs_theme", theme);
+    $("btn-theme").textContent = theme === "dark" ? "☀" : "☾";
+  }
 
   async function api(path, opts = {}) {
     const res = await fetch(path, {
@@ -111,7 +161,25 @@
     return data;
   }
 
-  // XSS-safe Markdown renderer (escapes ALL HTML first, then formats fenced code, inline code, bold, bullets).
+  async function downloadReport(fmt = "md") {
+    try {
+      const res = await fetch(`/api/report/export?format=${encodeURIComponent(fmt)}`, { credentials: "same-origin" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fmt === "json" ? "rs-diagnostic-report.json" : "rs-diagnostic-report.md";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast(lang === "fa" ? "گزارش تشخیصی ذخیره شد ✓" : "Diagnostic report exported ✓");
+    } catch (e) {
+      toast(e.message, true);
+    }
+  }
+
   function renderMarkdown(md) {
     const raw = String(md ?? "");
     const parts = raw.split(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g);
@@ -125,10 +193,7 @@
         .replace(/`([^`\n]+)`/g, "<code>$1</code>")
         .replace(/^\s*[-*•]\s+(.+)$/gm, "<li>$1</li>");
       text = text.replace(/(<li>.*<\/li>\n?)+/g, (m) => `<ul>${m}</ul>`);
-      text = text.split(/\n{2,}/).map((blk) => {
-        if (blk.trim().startsWith("<ul>")) return blk;
-        return `<p>${blk.replace(/\n/g, "<br>")}</p>`;
-      }).join("");
+      text = text.split(/\n{2,}/).map((blk) => blk.trim().startsWith("<ul>") ? blk : `<p>${blk.replace(/\n/g, "<br>")}</p>`).join("");
       html += text;
       if (i + 2 < parts.length) {
         const codeLang = esc(parts[i + 1] || "shell");
@@ -144,12 +209,11 @@
       if (btn.dataset.wired) return;
       btn.dataset.wired = "1";
       btn.addEventListener("click", () => {
-        const pre = btn.closest(".code-block")?.querySelector("pre");
-        if (pre) {
-          navigator.clipboard?.writeText(pre.textContent).catch(() => {});
-          btn.textContent = "Copied!";
-          setTimeout(() => (btn.textContent = "Copy"), 1500);
-        }
+        const target = btn.dataset.copyText ?? btn.closest(".code-block")?.querySelector("pre")?.textContent ?? "";
+        navigator.clipboard?.writeText(target).catch(() => {});
+        const orig = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = orig), 1400);
       });
     });
   }
@@ -171,16 +235,45 @@
       if (I18N[lang][k]) el.setAttribute("placeholder", I18N[lang][k]);
     });
     $("btn-lang").textContent = I18N[lang].toggle_lbl;
+    $("header-title").textContent = I18N[lang][`nav_${activeView}`] || activeView;
+  }
+
+  function closeSidebar() {
+    $("sidebar").classList.remove("open");
+    $("side-backdrop").classList.add("hidden");
   }
 
   function switchView(view) {
+    activeView = view;
+    closeSidebar();
     document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${view}`));
     $("header-title").textContent = I18N[lang][`nav_${view}`] || view;
     if (view === "system") loadSystemAndProcs();
     if (view === "history") loadHistory();
-    if (view === "model" || view === "security") loadStatusAndSettings();
+    if (view === "model") loadStatusAndSettings();
+    if (view === "security") { loadStatusAndSettings(); loadSecurityAudit(); }
     if (view === "kb") loadKB();
+  }
+
+  function renderSparkline(svgId, values, maxVal, strokeColor, fillColor) {
+    const svg = $(svgId);
+    if (!svg) return;
+    const W = 360, H = 88, pad = 6;
+    const data = values.length > 1 ? values : [values[0] || 0, values[0] || 0];
+    const hi = Math.max(maxVal, ...data, 1);
+    const pts = data.map((v, i) => {
+      const x = (i / (data.length - 1)) * (W - pad * 2) + pad;
+      const y = H - pad - (Math.max(0, v) / hi) * (H - pad * 2);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    });
+    const polyLine = pts.join(" ");
+    const area = `${pad},${H - pad} ${polyLine} ${W - pad},${H - pad}`;
+    svg.innerHTML = `
+      <line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="4 4" />
+      <polygon points="${area}" fill="${fillColor}" />
+      <polyline fill="none" stroke="${strokeColor}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${polyLine}" />
+    `;
   }
 
   function renderPlanCard(plan, container) {
@@ -192,9 +285,7 @@
       container.appendChild(div);
       return;
     }
-    if (plan.ambiguous) {
-      return; // Ambiguity explanation is already rendered clearly in assistant text!
-    }
+    if (plan.ambiguous) return;
     const cmd = (plan.steps || []).map((s) => s.display_cmd).join("\n");
     const div = document.createElement("div");
     div.className = "plan-card";
@@ -203,15 +294,16 @@
         <strong>${esc(lang === "fa" ? (plan.goal_fa || plan.goal_en) : plan.goal_en)}</strong>
         <span class="badge badge-${esc(plan.risk_level || "slate")}">${esc((plan.risk_level || "").replace("_", " "))}</span>
       </div>
-      ${cmd ? `<div class="cmd-box">${esc(cmd)}</div>` : ""}
+      ${cmd ? `<div class="cmd-box"><span>${esc(cmd)}</span><button class="copy-btn" type="button" data-copy-text="${esc(cmd)}">Copy</button></div>` : ""}
       <div class="plan-meta">
         <span>${plan.requires_privilege ? "🔒 root/sudo" : "👤 user"}</span>
         <span dir="ltr">hash: ${esc((plan.plan_hash || "").slice(0, 14))}…</span>
         ${plan.affected_paths?.length ? `<span dir="ltr">${esc(plan.affected_paths.join(", "))}</span>` : ""}
       </div>
-      ${(plan.notes || []).map((n) => `<div class="muted" style="color:#fcd34d">${esc(n)}</div>`).join("")}
+      ${(plan.notes || []).map((n) => `<div class="muted" style="color:#f59e0b">${esc(n)}</div>`).join("")}
       <div class="plan-btns"></div>
     `;
+    wireCopyButtons(div);
     const btnRow = div.querySelector(".plan-btns");
     if (plan.requires_approval) {
       const b = document.createElement("button");
@@ -251,10 +343,15 @@
       rb.className = "btn btn-sm btn-ghost";
       rb.textContent = I18N[lang].btn_rollback;
       rb.addEventListener("click", async () => {
-        const out = await api("/api/rollback", { method: "POST", body: JSON.stringify({ id: res.snapshot_id }) });
-        rb.textContent = "✓ Restored";
-        rb.disabled = true;
-        div.querySelector("pre").textContent += `\n\n[rollback] ${out.message}`;
+        try {
+          const out = await api("/api/rollback", { method: "POST", body: JSON.stringify({ id: res.snapshot_id }) });
+          rb.textContent = "✓ Restored";
+          rb.disabled = true;
+          div.querySelector("pre").textContent += `\n\n[rollback] ${out.message}`;
+          toast(out.message);
+        } catch (e) {
+          toast(e.message, true);
+        }
       });
       div.querySelector(".plan-btns").appendChild(rb);
     }
@@ -264,11 +361,13 @@
   function renderTrace(stages, intent, totalMS, container) {
     if (!stages?.length) return;
     const isLLM = intent?.engine === "llm";
+    const isGuide = intent?.engine === "kb_guide";
+    const label = isLLM ? "✦ Local AI" : isGuide ? "◉ Verified KB" : "⚡ Fast-Path";
     const pill = document.createElement("button");
     pill.type = "button";
     pill.className = "trace-toggle";
     pill.setAttribute("dir", "ltr");
-    pill.textContent = `${isLLM ? "✦ Local AI" : "⚡ Fast-Path"} · ${totalMS ?? 0} ms · ▸`;
+    pill.textContent = `${label} · ${totalMS ?? 0} ms · ▸`;
     const list = document.createElement("div");
     list.className = "trace-list hidden";
     list.setAttribute("dir", "ltr");
@@ -277,7 +376,7 @@
     ).join("");
     pill.addEventListener("click", () => {
       list.classList.toggle("hidden");
-      pill.textContent = `${isLLM ? "✦ Local AI" : "⚡ Fast-Path"} · ${totalMS ?? 0} ms · ${list.classList.contains("hidden") ? "▸" : "▾"}`;
+      pill.textContent = `${label} · ${totalMS ?? 0} ms · ${list.classList.contains("hidden") ? "▸" : "▾"}`;
     });
     container.appendChild(pill);
     container.appendChild(list);
@@ -295,14 +394,28 @@
   function createAssistantBubble() {
     const el = document.createElement("div");
     el.className = "msg msg-assistant";
-    el.innerHTML = `<div class="asst-row"><div class="asst-avatar">RS</div><div class="asst-body"><div class="asst-text" dir="auto"><span class="cursor"></span></div><div class="asst-cards"></div></div></div>`;
+    el.innerHTML = `<div class="asst-row"><div class="asst-avatar">RS</div><div class="asst-body"><div class="asst-text" dir="auto"><span class="cursor"></span></div><div class="asst-cards"></div><div class="msg-actions"></div></div></div>`;
     $("messages").appendChild(el);
     scrollChat();
     return {
       root: el,
       textEl: el.querySelector(".asst-text"),
       cardsEl: el.querySelector(".asst-cards"),
+      actionsEl: el.querySelector(".msg-actions"),
     };
+  }
+
+  function addMessageActions(text, actionsEl) {
+    if (!text) return;
+    const cp = document.createElement("button");
+    cp.type = "button";
+    cp.className = "trace-toggle";
+    cp.textContent = lang === "fa" ? "کپی پاسخ" : "Copy";
+    cp.addEventListener("click", () => {
+      navigator.clipboard?.writeText(text).catch(() => {});
+      toast(lang === "fa" ? "متن پاسخ کپی شد" : "Reply copied");
+    });
+    actionsEl.appendChild(cp);
   }
 
   function openModal(plan, targetCardsEl) {
@@ -313,7 +426,7 @@
     $("modal-body").innerHTML = `
       <div><strong>${esc(lang === "fa" ? plan.goal_fa : plan.goal_en)}</strong></div>
       <div class="muted">${esc(lang === "fa" ? plan.changes_fa : plan.changes_en)}</div>
-      <div class="cmd-box">${esc(cmd)}</div>
+      <div class="cmd-box"><span>${esc(cmd)}</span></div>
       <div class="muted" dir="ltr" style="text-align:start"><strong>SHA-256 PlanHash:</strong> <code>${esc((plan.plan_hash || "").slice(0, 24))}…</code></div>
       <div class="muted"><strong>Privilege:</strong> ${plan.requires_privilege ? "Root/sudo" : "Unprivileged"} · <strong>Paths:</strong> ${esc((plan.affected_paths || []).join(", ") || "—")}</div>
     `;
@@ -333,10 +446,7 @@
       scrollChat();
       loadStatus();
     } catch (e) {
-      const errCard = document.createElement("div");
-      errCard.className = "plan-card blocked";
-      errCard.textContent = `Execution error: ${e.message}`;
-      cardsEl.appendChild(errCard);
+      toast(e.message, true);
     }
   }
 
@@ -399,7 +509,8 @@
             wireCopyButtons(asst.textEl);
             renderPlanCard(d.plan, asst.cardsEl);
             if (d.auto_result) renderResultCard(d.auto_result, asst.cardsEl);
-            renderTrace(d.stages, d.intent, d.total_ms, asst.cardsEl);
+            renderTrace(d.stages, d.intent, d.total_ms, asst.actionsEl);
+            addMessageActions(finalText, asst.actionsEl);
             $("composer-engine").textContent = `${d.intent?.engine === "llm" ? "Local AI" : "Fast-Path"} · ${d.total_ms}ms`;
             scrollChat();
           }
@@ -411,7 +522,7 @@
       if (e.name === "AbortError") {
         asst.textEl.innerHTML = renderMarkdown(streamedText + "\n\n*(stopped)*");
       } else {
-        asst.textEl.innerHTML = `<span style="color:#fca5a5">${esc(e.message)}</span>`;
+        asst.textEl.innerHTML = `<span style="color:var(--crimson)">${esc(e.message)}</span>`;
       }
     } finally {
       streamAbort = null;
@@ -477,8 +588,9 @@
           const meta = JSON.parse(m.meta_json || "{}");
           if (meta.result) renderResultCard(meta.result, asst.cardsEl);
           if (meta.plan) renderPlanCard(meta.plan, asst.cardsEl);
-          if (meta.stages) renderTrace(meta.stages, meta.intent, meta.total_ms, asst.cardsEl);
+          if (meta.stages) renderTrace(meta.stages, meta.intent, meta.total_ms, asst.actionsEl);
         } catch (_) {}
+        addMessageActions(m.content, asst.actionsEl);
       }
     }
     loadConversations();
@@ -514,7 +626,16 @@
         $("brain-state").textContent = "Not installed";
       }
 
-      // LLM status panel
+      // Push rolling telemetry samples for live sparklines
+      ramPctSeries.push(Number(hw.mem_used_pct || 0));
+      loadAvgSeries.push(Number(hw.load_avg_1 || 0));
+      if (ramPctSeries.length > 24) ramPctSeries.shift();
+      if (loadAvgSeries.length > 24) loadAvgSeries.shift();
+      $("ram-live-val").textContent = `${(hw.mem_used_pct || 0).toFixed(1)}%`;
+      $("load-live-val").textContent = (hw.load_avg_1 || 0).toFixed(2);
+      renderSparkline("svg-ram-chart", ramPctSeries, 100, "#06b6d4", "rgba(6,182,212,0.16)");
+      renderSparkline("svg-load-chart", loadAvgSeries, Math.max(hw.cpu_cores || 2, 1), "#10b981", "rgba(16,185,129,0.15)");
+
       $("llm-grid").innerHTML = [
         ["Available", llm.available ? "Yes" : "No"],
         ["Running", llm.running ? `LIVE (PID ${llm.pid})` : "Idle (0 MB RAM)"],
@@ -535,8 +656,34 @@
       ].map(([k, v]) => `<div class="kv"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join("");
 
       return st;
+    } catch (_) {}
+  }
+
+  async function loadSecurityAudit() {
+    try {
+      const a = await api("/api/security/audit");
+      const score = Number(a.score || 0);
+      const circ = 314.16;
+      const offset = circ - (circ * Math.max(0, Math.min(100, score))) / 100;
+      const ring = $("audit-gauge-ring");
+      ring.style.strokeDashoffset = offset.toFixed(2);
+      ring.style.stroke = score >= 85 ? "var(--emerald)" : score >= 65 ? "var(--amber)" : "var(--crimson)";
+      $("audit-score").textContent = String(score);
+      $("audit-grade").textContent = `GRADE ${a.grade || "—"}`;
+      $("hdr-score").textContent = `SEC ${score}/100`;
+      $("audit-stats").innerHTML = `
+        <span class="badge badge-pass">${a.passed || 0} PASS</span>
+        <span class="badge badge-warn">${a.warnings || 0} WARN</span>
+        <span class="badge badge-info">${a.infos || 0} INFO</span>
+      `;
+      $("audit-findings-grid").innerHTML = (a.findings || []).map((f) =>
+        `<div class="info-card">
+          <h4><span>${esc(lang === "fa" ? f.title_fa : f.title_en)}</span><span class="badge badge-${esc(f.status)}">${esc(f.status)}</span></h4>
+          <p dir="auto">${esc(lang === "fa" ? f.detail_fa : f.detail_en)}</p>
+        </div>`
+      ).join("");
     } catch (e) {
-      console.error("status", e);
+      toast(e.message, true);
     }
   }
 
@@ -612,8 +759,11 @@
     ).join("") || `<div class="muted">No rollback snapshots yet.</div>`;
     $("snapshots-list").querySelectorAll("[data-snap]").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        await api("/api/rollback", { method: "POST", body: JSON.stringify({ id: btn.dataset.snap }) });
-        loadHistory();
+        try {
+          await api("/api/rollback", { method: "POST", body: JSON.stringify({ id: btn.dataset.snap }) });
+          toast("Snapshot restored ✓");
+          loadHistory();
+        } catch (e) { toast(e.message, true); }
       });
     });
   }
@@ -621,46 +771,115 @@
   async function loadKB() {
     const q = $("kb-search").value.trim();
     const data = await api(`/api/kb?q=${encodeURIComponent(q)}`);
-    $("kb-actions-grid").innerHTML = (data.actions || []).map((a) =>
+    const actions = (data.actions || []).filter((a) => kbCategory === "all" || a.category === kbCategory);
+    $("kb-actions-grid").innerHTML = actions.map((a) =>
       `<div class="info-card"><h4><span dir="ltr">${esc(a.id)}</span><span class="badge badge-${esc(a.risk)}">${esc(a.risk)}</span></h4><p><strong>${esc(lang === "fa" ? a.title_fa : a.title_en)}</strong></p><p>${esc(lang === "fa" ? a.description_fa : a.description_en)}</p></div>`
+    ).join("") || `<div class="muted">No matching actions.</div>`;
+
+    $("kb-guides-grid").innerHTML = (data.guides || []).map((g) =>
+      `<div class="info-card clickable" data-guide-q="${esc(lang === "fa" ? g.title_fa : g.title_en)}"><h4><span>${esc(lang === "fa" ? g.title_fa : g.title_en)}</span><span class="badge badge-low">GUIDE</span></h4><p>${esc((g.keywords || []).slice(0, 5).join(" · "))}</p></div>`
     ).join("");
+    $("kb-guides-grid").querySelectorAll("[data-guide-q]").forEach((el) => {
+      el.addEventListener("click", () => sendPrompt(el.dataset.guideQ));
+    });
+
     $("kb-errors-grid").innerHTML = (data.errors || []).map((e) =>
       `<div class="info-card"><h4><span>${esc(lang === "fa" ? e.title_fa : e.title_en)}</span><span class="badge badge-slate">${esc((e.distros || []).join(","))}</span></h4><p>${esc(lang === "fa" ? e.cause_fa : e.cause_en)}</p></div>`
     ).join("");
   }
 
   async function saveSettings(msgId) {
-    const cur = await api("/api/settings");
-    cur.model.enabled = $("cfg-llm-enabled").checked;
-    cur.model.model_path = $("cfg-model-path").value.trim();
-    cur.model.llama_server_path = $("cfg-server-path").value.trim();
-    cur.model.threads = Number($("cfg-threads").value) || 2;
-    cur.model.context_size = Number($("cfg-ctx").value) || 2048;
-    cur.model.idle_timeout_sec = Number($("cfg-idle").value) || 120;
-    cur.model.use_quantized_kv = $("cfg-qkv").checked;
-    cur.security.profile = $("cfg-sec-profile").value;
-    cur.security.allow_privilege_action = $("cfg-allow-priv").checked;
-    cur.security.command_timeout_sec = Number($("cfg-cmd-timeout").value) || 30;
-    cur.security.allowed_roots = $("cfg-allowed-roots").value.split("\n").map((s) => s.trim()).filter(Boolean);
-    cur.security.redact_secrets = $("cfg-redact").checked;
-    await api("/api/settings", { method: "POST", body: JSON.stringify(cur) });
-    $(msgId).textContent = "✓ Saved";
-    setTimeout(() => ($(msgId).textContent = ""), 2200);
-    loadStatus();
+    try {
+      const cur = await api("/api/settings");
+      cur.model.enabled = $("cfg-llm-enabled").checked;
+      cur.model.model_path = $("cfg-model-path").value.trim();
+      cur.model.llama_server_path = $("cfg-server-path").value.trim();
+      cur.model.threads = Number($("cfg-threads").value) || 2;
+      cur.model.context_size = Number($("cfg-ctx").value) || 2048;
+      cur.model.idle_timeout_sec = Number($("cfg-idle").value) || 120;
+      cur.model.use_quantized_kv = $("cfg-qkv").checked;
+      cur.security.profile = $("cfg-sec-profile").value;
+      cur.security.allow_privilege_action = $("cfg-allow-priv").checked;
+      cur.security.command_timeout_sec = Number($("cfg-cmd-timeout").value) || 30;
+      cur.security.allowed_roots = $("cfg-allowed-roots").value.split("\n").map((s) => s.trim()).filter(Boolean);
+      cur.security.redact_secrets = $("cfg-redact").checked;
+      await api("/api/settings", { method: "POST", body: JSON.stringify(cur) });
+      $(msgId).textContent = "✓ Saved";
+      toast(lang === "fa" ? "تنظیمات ذخیره شد" : "Settings saved");
+      setTimeout(() => ($(msgId).textContent = ""), 2200);
+      loadStatus();
+    } catch (e) { toast(e.message, true); }
+  }
+
+  // Command Palette (Ctrl+K)
+  function paletteActions() {
+    return [
+      { label: "New Chat / گفت‌وگوی جدید", hint: "chat", run: () => newChat() },
+      { label: "Run Security Posture Audit (/audit)", hint: "security", run: () => sendPrompt("/audit") },
+      { label: "View Security Posture Dashboard", hint: "view", run: () => switchView("security") },
+      { label: "Top RAM Processes (/procs)", hint: "system", run: () => sendPrompt("/procs") },
+      { label: "Scan Largest Files (/largest)", hint: "storage", run: () => sendPrompt("/largest") },
+      { label: "Listening Ports (/ports)", hint: "network", run: () => sendPrompt("/ports") },
+      { label: "Active Connections (/conn)", hint: "network", run: () => sendPrompt("/conn") },
+      { label: "DNS Diagnostics (/dns)", hint: "network", run: () => sendPrompt("/dns") },
+      { label: "Package Cache Size (/cache)", hint: "packages", run: () => sendPrompt("/cache") },
+      { label: "Startup Boot Services (/startup)", hint: "services", run: () => sendPrompt("/startup") },
+      { label: "Resources & Live Charts", hint: "view", run: () => switchView("system") },
+      { label: "History & Audit Log", hint: "view", run: () => switchView("history") },
+      { label: "Knowledge Base (31 Tools)", hint: "view", run: () => switchView("kb") },
+      { label: "Export Diagnostic Report (Markdown)", hint: "export", run: () => downloadReport("md") },
+      { label: "Export Diagnostic Report (JSON)", hint: "export", run: () => downloadReport("json") },
+      { label: "Toggle Dark / Light Theme", hint: "ui", run: () => applyTheme(theme === "dark" ? "light" : "dark") },
+      { label: "Switch Language (FA / EN)", hint: "ui", run: () => { lang = lang === "fa" ? "en" : "fa"; applyLang(); loadStatus(); } },
+      { label: "Unload Local LLM from RAM", hint: "llm", run: () => api("/api/llm/unload", { method: "POST" }).then(() => { loadStatus(); toast("LLM unloaded (0 MB RAM)"); }) },
+    ];
+  }
+
+  function renderPalette() {
+    const q = $("palette-input").value.trim().toLowerCase();
+    paletteFiltered = paletteActions().filter((a) => !q || a.label.toLowerCase().includes(q) || a.hint.includes(q));
+    if (paletteIdx >= paletteFiltered.length) paletteIdx = 0;
+    $("palette-list").innerHTML = paletteFiltered.map((a, i) =>
+      `<button type="button" class="pal-item ${i === paletteIdx ? "selected" : ""}" data-pi="${i}"><span>${esc(a.label)}</span><span class="muted" dir="ltr">${esc(a.hint)}</span></button>`
+    ).join("") || `<div class="muted" style="padding:12px">No matching commands</div>`;
+    $("palette-list").querySelectorAll(".pal-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const act = paletteFiltered[Number(btn.dataset.pi)];
+        closePalette();
+        if (act) act.run();
+      });
+    });
+  }
+
+  function openPalette() {
+    $("palette-modal").classList.remove("hidden");
+    $("palette-input").value = "";
+    paletteIdx = 0;
+    renderPalette();
+    $("palette-input").focus();
+  }
+
+  function closePalette() {
+    $("palette-modal").classList.add("hidden");
   }
 
   // Event bindings
   document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
-  document.querySelectorAll(".starter-card").forEach((b) => b.addEventListener("click", () => sendPrompt(b.dataset.prompt)));
+  document.querySelectorAll(".starter-card, .slash-chip").forEach((b) => b.addEventListener("click", () => sendPrompt(b.dataset.prompt)));
   $("btn-new-chat").addEventListener("click", newChat);
-  $("btn-lang").addEventListener("click", () => { lang = lang === "fa" ? "en" : "fa"; applyLang(); loadStatus(); });
+  $("btn-open-palette").addEventListener("click", openPalette);
+  $("btn-theme").addEventListener("click", () => applyTheme(theme === "dark" ? "light" : "dark"));
+  $("btn-lang").addEventListener("click", () => { lang = lang === "fa" ? "en" : "fa"; applyLang(); loadStatus(); if (activeView === "security") loadSecurityAudit(); if (activeView === "kb") loadKB(); });
+  $("btn-export-report").addEventListener("click", () => downloadReport("md"));
+  $("btn-export-report-sec").addEventListener("click", () => downloadReport("md"));
+  $("btn-export-json-sec").addEventListener("click", () => downloadReport("json"));
+  $("btn-run-audit").addEventListener("click", () => { loadSecurityAudit(); toast(lang === "fa" ? "ممیزی امنیتی به‌روز شد" : "Security audit updated"); });
+  $("btn-mobile-menu").addEventListener("click", () => { $("sidebar").classList.add("open"); $("side-backdrop").classList.remove("hidden"); });
+  $("side-backdrop").addEventListener("click", closeSidebar);
   $("btn-send").addEventListener("click", () => sendPrompt());
   $("prompt-input").addEventListener("input", autoResizeComposer);
   $("prompt-input").addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      sendPrompt();
-    }
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendPrompt(); }
   });
   $("btn-refresh-procs").addEventListener("click", loadSystemAndProcs);
   $("btn-modal-cancel").addEventListener("click", () => $("approval-modal").classList.add("hidden"));
@@ -682,14 +901,21 @@
   });
   $("history-search").addEventListener("input", loadHistory);
   $("kb-search").addEventListener("input", loadKB);
+  $("kb-cats").querySelectorAll(".fpill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      kbCategory = pill.dataset.cat;
+      $("kb-cats").querySelectorAll(".fpill").forEach((p) => p.classList.toggle("active", p === pill));
+      loadKB();
+    });
+  });
   $("btn-warmup-llm").addEventListener("click", async () => {
     $("btn-warmup-llm").disabled = true;
     $("btn-warmup-llm").textContent = "Loading…";
     try {
       await api("/api/llm/warmup", { method: "POST" });
-    } catch (e) {
-      alert(e.message);
-    } finally {
+      toast("Local LLM loaded ✓");
+    } catch (e) { toast(e.message, true); }
+    finally {
       $("btn-warmup-llm").disabled = false;
       $("btn-warmup-llm").textContent = I18N[lang].btn_warmup;
       loadStatus();
@@ -697,17 +923,44 @@
   });
   $("btn-unload-llm").addEventListener("click", async () => {
     await api("/api/llm/unload", { method: "POST" });
+    toast("LLM unloaded (0 MB RAM)");
     loadStatus();
   });
   $("btn-reset-lock").addEventListener("click", async () => {
     await api("/api/security/reset-lock", { method: "POST" });
+    toast("Session lock reset");
     loadStatus();
   });
   $("model-form").addEventListener("submit", (e) => { e.preventDefault(); saveSettings("model-save-msg"); });
   $("sec-form").addEventListener("submit", (e) => { e.preventDefault(); saveSettings("sec-save-msg"); });
 
+  // Global keyboard shortcuts (Ctrl+K / Esc)
+  $("palette-modal").addEventListener("click", (e) => { if (e.target === $("palette-modal")) closePalette(); });
+  $("palette-input").addEventListener("input", () => { paletteIdx = 0; renderPalette(); });
+  $("palette-input").addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); paletteIdx = (paletteIdx + 1) % Math.max(1, paletteFiltered.length); renderPalette(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); paletteIdx = (paletteIdx - 1 + Math.max(1, paletteFiltered.length)) % Math.max(1, paletteFiltered.length); renderPalette(); }
+    else if (e.key === "Enter" && paletteFiltered[paletteIdx]) { e.preventDefault(); const act = paletteFiltered[paletteIdx]; closePalette(); act.run(); }
+    else if (e.key === "Escape") closePalette();
+  });
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if ($("palette-modal").classList.contains("hidden")) openPalette(); else closePalette();
+    } else if (e.key === "Escape") {
+      closePalette();
+      $("approval-modal").classList.add("hidden");
+    }
+  });
+
+  // Boot
+  applyTheme(theme);
   applyLang();
   loadStatus();
+  loadSecurityAudit();
   loadConversations();
-  setInterval(loadStatus, 10000);
+  setInterval(() => {
+    loadStatus();
+    if (activeView === "system") loadSystemAndProcs();
+  }, 4000);
 })();

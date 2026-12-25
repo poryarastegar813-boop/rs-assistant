@@ -74,6 +74,12 @@ func main() {
 		runServe(ctx, engine, cfg, args)
 	case "gui":
 		runGUI(ctx, engine, args)
+	case "chat":
+		runChat(ctx, engine, args)
+	case "security-audit":
+		runSecurityAuditCLI(engine, args)
+	case "report":
+		runReportCLI(engine, args)
 	default:
 		fmt.Fprintf(os.Stderr, "rs: unknown command %q\n\n", cmd)
 		printUsage()
@@ -439,16 +445,133 @@ func isTerminal() bool {
 	return (fi.Mode() & os.ModeCharDevice) != 0
 }
 
+func runChat(ctx context.Context, engine *core.Engine, args []string) {
+	fmt.Printf("RS v%s Interactive Offline Assistant (type /exit to quit, /audit, /procs, /ports, /disk, /help)\n", config.Version)
+	conv, _ := engine.CreateConversation("CLI Chat Session")
+	convID := conv.ID
+	scanner := bufio.NewScanner(os.Stdin)
+	for {
+		fmt.Print("\nrs> ")
+		if !scanner.Scan() {
+			break
+		}
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" {
+			continue
+		}
+		if line == "/exit" || line == "/quit" || line == "exit" || line == "quit" {
+			fmt.Println("Goodbye!")
+			return
+		}
+		if line == "/help" {
+			fmt.Println("Slash commands: /audit /procs /ports /conn /dns /wifi /disk /largest /hw /os /power /errors /startup /services /updates /unused /cache /report /exit")
+			continue
+		}
+		if line == "/report" {
+			fmt.Print(engine.GenerateReport().FormatMarkdown())
+			continue
+		}
+		streamed := false
+		resp := engine.AnalyzeStream(ctx, convID, line, true, func(ev core.StreamEvent) {
+			if ev.Type == "token" {
+				if tok, ok := ev.Data.(string); ok {
+					fmt.Print(tok)
+					streamed = true
+				}
+			}
+		})
+		if streamed {
+			fmt.Println()
+			continue
+		}
+		printAnalysis(resp)
+		if resp.Plan.HardBlocked || resp.Plan.Ambiguous {
+			continue
+		}
+		if resp.AutoResult != nil {
+			printResult(*resp.AutoResult)
+			continue
+		}
+		if resp.Plan.RequiresApproval && isTerminal() {
+			fmt.Print("\nApprove and execute this plan? [y/N]: ")
+			if !scanner.Scan() {
+				break
+			}
+			ans := strings.TrimSpace(strings.ToLower(scanner.Text()))
+			if ans == "y" || ans == "yes" || ans == "بله" {
+				typed := ""
+				if resp.Plan.RequiresPhrase {
+					fmt.Print("HIGH RISK — Type CONFIRM or تأیید: ")
+					if scanner.Scan() {
+						typed = strings.TrimSpace(scanner.Text())
+					}
+				}
+				res := engine.ExecutePlan(ctx, resp.Plan.PlanID, true, typed, nil)
+				printResult(res)
+			} else {
+				fmt.Println("Cancelled. No changes made.")
+			}
+			continue
+		}
+		if resp.AssistantReply != "" {
+			fmt.Println("\n" + resp.AssistantReply)
+		}
+	}
+}
+
+func runSecurityAuditCLI(engine *core.Engine, args []string) {
+	fs := flag.NewFlagSet("security-audit", flag.ExitOnError)
+	asJSON := fs.Bool("json", false, "output JSON")
+	_ = fs.Parse(args)
+	posture := engine.SecurityAudit()
+	if *asJSON {
+		emitJSON(posture)
+		return
+	}
+	fmt.Print(posture.Format())
+}
+
+func runReportCLI(engine *core.Engine, args []string) {
+	fs := flag.NewFlagSet("report", flag.ExitOnError)
+	asJSON := fs.Bool("json", false, "output JSON")
+	outPath := fs.String("o", "", "optional output file path")
+	_ = fs.Parse(args)
+	rep := engine.GenerateReport()
+	var content string
+	if *asJSON {
+		b, err := json.MarshalIndent(rep, "", "  ")
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "rs: report marshal error: %v\n", err)
+			os.Exit(1)
+		}
+		content = string(b) + "\n"
+	} else {
+		content = rep.FormatMarkdown()
+	}
+	if *outPath != "" {
+		if err := os.WriteFile(*outPath, []byte(content), 0o600); err != nil {
+			fmt.Fprintf(os.Stderr, "rs: write report failed: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Printf("Saved redacted report to %s\n", *outPath)
+		return
+	}
+	fmt.Print(content)
+}
+
 func printUsage() {
 	fmt.Print(`RS — Secure Offline Local Linux Assistant (FA/EN)
 
 Usage:
+  rs chat                           Interactive bilingual offline REPL with slash commands
   rs ask [--json] [--approve] [--phrase CONFIRM] <request>
   rs plan [--json] <request>
   rs gui [--port 0] [--no-open]
   rs serve [--socket PATH]
   rs doctor [--json]
   rs hw [--json]
+  rs security-audit [--json]        Score kernel, permissions, network, SSH & audit chain (0-100)
+  rs report [--json] [-o file]      Generate secret-redacted diagnostic report
   rs history [--limit 25] [-q term] [--json]
   rs audit verify
   rs rollback <snapshot-or-plan-id>

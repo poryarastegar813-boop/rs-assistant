@@ -97,6 +97,8 @@ func (s *Server) Start(ctx context.Context, port int) (string, error) {
 	mux.HandleFunc("/api/llm/warmup", s.auth(s.handleWarmupLLM))
 	mux.HandleFunc("/api/llm/unload", s.auth(s.handleUnloadLLM))
 	mux.HandleFunc("/api/security/reset-lock", s.auth(s.handleResetLock))
+	mux.HandleFunc("/api/security/audit", s.auth(s.handleSecurityAudit))
+	mux.HandleFunc("/api/report/export", s.auth(s.handleReportExport))
 
 	s.httpSrv = &http.Server{
 		Handler:           s.securityMiddleware(mux),
@@ -420,6 +422,23 @@ func (s *Server) handleResetLock(w http.ResponseWriter, r *http.Request) {
 	}
 	s.engine.ResetSecurityLock()
 	writeJSON(w, http.StatusOK, map[string]string{"status": "unlocked"})
+}
+
+func (s *Server) handleSecurityAudit(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, s.engine.SecurityAudit())
+}
+
+func (s *Server) handleReportExport(w http.ResponseWriter, r *http.Request) {
+	rep := s.engine.GenerateReport()
+	if strings.EqualFold(r.URL.Query().Get("format"), "json") {
+		w.Header().Set("Content-Disposition", `attachment; filename="rs-diagnostic-report.json"`)
+		writeJSON(w, http.StatusOK, rep)
+		return
+	}
+	w.Header().Set("Content-Type", "text/markdown; charset=utf-8")
+	w.Header().Set("Content-Disposition", `attachment; filename="rs-diagnostic-report.md"`)
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write([]byte(rep.FormatMarkdown()))
 }
 
 // LaunchAppWindow tries to open the authenticated RS GUI in a native chromeless desktop window.

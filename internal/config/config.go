@@ -13,7 +13,7 @@ import (
 )
 
 // Version is the semantic version of RS.
-const Version = "0.2.0"
+const Version = "0.3.0"
 
 // SecurityProfile controls non-overrideable operational boundaries.
 type SecurityProfile string
